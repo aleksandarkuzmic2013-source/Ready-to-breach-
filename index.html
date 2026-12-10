@@ -157,26 +157,26 @@
 const MAPS=[
 {name:"Vorstadthaus",diff:"easy",tex:0,rows:[
 "################################",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,,######D#######,,,,,,,,#",
-"#,,,,,,,,#...k.......k#,,,,,,,,#",
-"#,T,,,,,,#hb...#...s..#,,,,,,T,#",
-"#,,,,,,,,#.....#....h.#,,,,,,,,#",
-"#,,,,,,,,#..e..#..e...#,,,,,,,,#",
-"#,,,,,,,,#.........e..#,,,,,,,,#",
-"#,T,,,,,,######D#######,,,,,,,,#",
-"#,,,,,,,,,,,LwwRrwwL,,,,,,,,,,,#",
-"#,,u,,,,,,,,,wwRrww,,,,,,,,,u,,#",
-"#,,,,,,T,,,,,wwRrww,,,,,T,,,,,,#",
-"#,#####,,,,,,wwRrww,,,,,,#####,#",
-"#,#####,,,,,,wwRrww,,,,,,#####,#",
-"#,#####,,,,,,wwRrww,,,,,,#####,#",
-"#,#####,,,,,,wwRrww,,,,,,#####,#",
-"#,,,,,,,,,,,,wwRrww,,,,,,,,,,,,#",
-"#,,,,u,,,,,,,wwRrww,,,,,,,u,,,,#",
-"#,T,,,,,,,,,,wwRrww,,,,,,,,,,T,#",
-"#,,,,,T,,,,,,wwRrww,,,,,,T,,,,,#",
-"#,,,c,,,,,,,,wrPXrw,,,,,,,,a,,,#",
+"#,,,,,,,,,,,,,wwrRrww,,,,,,,,,,#",
+"#,Tu,,,,,,,,,,LwrRrwwL,u,,,,,,,#",
+"#,,,,,,,,,,,,TwwrRrww,,,######,#",
+"#,,##########,wwrRaww,,,######,#",
+"#,,#......k.#,wwrRrww,T,######,#",
+"#,,#hb..e...#,wwrRrww,,,######,#",
+"#,,#........#,wwrRrww,,,######,#",
+"#,,####d##..DwwwrRrww,,,######,#",
+"#,,#.e....h.#,wwrRrww,,,,,,,,,,#",
+"#,u#.t.e.s..#,wwrRrww,,,,,,,,,,#",
+"#,,#........#,wwrRrww,,,,,,,,,,#",
+"#,,##########,wwrRrww,,,,,,,,,,#",
+"#,,,,,,,,,,,,TwwrRrww,u,######,#",
+"#,T,,,,,,,,,,,wwrRrww,,,######,#",
+"#,,,,,,,,,,,,,wwrRrww,,T######,#",
+"#,,,,,,,,,,,,uwwrRrww,,,######,#",
+"#,,,,,,,,,,,,,LwrRrwwL,,######,#",
+"#,,,,,,,,,,,,,wwcRrww,,,,,,,,,,#",
+"#,T,,,,,,,,,,,wwrRrww,T,,,,,,,,#",
+"#,,,,,,,,,,,,,wwrPXww,,,,,,,,,,#",
 "################################"
 ]},
 {name:"Tankstelle",diff:"easy",tex:3,rows:[
@@ -465,10 +465,16 @@ function buildMission(mapIdx){
       if(c==="r"){floorOut[y][x]=2;continue;}
       if(c==="R"){floorOut[y][x]=4;continue;}
       if(c==="w"){floorOut[y][x]=3;continue;}
-      if(c==="L"){props.push({x:x+0.5,y:y+0.5,kind:"L"});continue;}
+      if(c==="L"){
+        props.push({x:x+0.5,y:y+0.5,kind:"L"});
+        const ll=rows[y][x-1],rr=rows[y][x+1];
+        if(ll==="w"||rr==="w")floorOut[y][x]=3;
+        else if(ll==="r"||rr==="r"||ll==="R"||rr==="R")floorOut[y][x]=2;
+        continue;
+      }
       if(c==="P"||c==="X"){
         const lch=rows[y][x-1],rch=rows[y][x+1];
-        if(lch==="r"||rch==="r"||lch==="R"||rch==="R")floorOut[y][x]=2;
+        if(lch==="r"||rch==="r"||lch==="R"||rch==="R"||lch==="P"||rch==="P")floorOut[y][x]=2;
         else if(lch==="w"||rch==="w")floorOut[y][x]=3;
       }
       if(c==="P")spawn={x:x+0.5,y:y+0.5};
@@ -597,6 +603,8 @@ function update(dt){
   }
   g.doors.forEach(dr=>{
     if(!dr.locked&&!dr.broken&&dr.open<1&&Math.hypot(p.x-(dr.tx+0.5),p.y-(dr.ty+0.5))<0.85)dr.target=1;
+    if(dr.open<dr.target)dr.open=Math.min(dr.target,dr.open+dt*(dr.broken?4:2));
+    else if(dr.open>dr.target)dr.open=Math.max(dr.target,dr.open-dt*2);
     if(dr.peekT>0)dr.peekT-=dt;
   });
   p.fireT-=dt;p.shoutCd-=dt;p.recoil=Math.max(0,p.recoil-dt*5);p.hurtT=Math.max(0,p.hurtT-dt);
@@ -1209,6 +1217,16 @@ const SPR={
     g.fillStyle="#5f7a8a";g.fillRect(20,44,16,14);g.fillRect(44,70,14,18);
     g.fillStyle="#8a6a5a";g.fillRect(18,98,20,10);
   }),
+  glowR:spriteCanvas(48,48,g=>{
+    const gr=g.createRadialGradient(24,24,2,24,24,24);
+    gr.addColorStop(0,"rgba(255,40,40,0.9)");gr.addColorStop(1,"rgba(255,40,40,0)");
+    g.fillStyle=gr;g.beginPath();g.arc(24,24,24,0,6.28);g.fill();
+  }),
+  glowB:spriteCanvas(48,48,g=>{
+    const gr=g.createRadialGradient(24,24,2,24,24,24);
+    gr.addColorStop(0,"rgba(60,110,255,0.9)");gr.addColorStop(1,"rgba(60,110,255,0)");
+    g.fillStyle=gr;g.beginPath();g.arc(24,24,24,0,6.28);g.fill();
+  }),
   lamp:spriteCanvas(48,160,g=>{
     g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(24,154,10,4,0,0,6.28);g.fill();
     g.fillStyle="#2a2e34";g.fillRect(20,26,8,128);
@@ -1347,7 +1365,15 @@ function render(){
   });
   g.nades.forEach(n=>sprites.push({x:n.x,y:n.y,img:SPR.nade,sw:0.12,sh:0.16,a:1}));
   g.impacts.forEach(m=>sprites.push({x:m.x,y:m.y,img:SPR.impact,sw:0.14,sh:0.14,a:Math.min(1,m.t*4)}));
-  g.props.forEach(pr=>{const pc=PROPCFG[pr.kind];sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1});});
+  g.props.forEach(pr=>{
+    const pc=PROPCFG[pr.kind];
+    sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1});
+    if(pr.kind==="c"||pr.kind==="a"){
+      const ph=(Math.sin(g.time*5)+1)/2;
+      sprites.push({x:pr.x-0.18,y:pr.y,img:SPR.glowR,sw:1.5,sh:1.0,a:pr.kind==="c"?ph*0.8:(1-ph)*0.8});
+      sprites.push({x:pr.x+0.18,y:pr.y,img:SPR.glowB,sw:1.5,sh:1.0,a:pr.kind==="c"?(1-ph)*0.8:ph*0.8});
+    }
+  });
   sprites.push({x:g.exit.x,y:g.exit.y,img:SPR.van,sw:1.7,sh:1.25,a:1,pulse:g.exitActive});
 
   const invDet=1/(plX*dirY-dirX*plY);

@@ -313,7 +313,12 @@ const WEAPONS=[
   {id:"p226",name:"P226 PISTOLE", dmg:34,rpm:300,auto:false,spread:0.05,mag:15,reload:1.3,pellets:1,supp:false,desc:"Präzise Pistole"},
   {id:"mp5", name:"MP5 SD",       dmg:20,rpm:750,auto:true, spread:0.065,mag:30,reload:1.8,pellets:1,supp:true,desc:"Gedämpft – weniger Lärm"},
   {id:"m4",  name:"M4 KARABINER", dmg:28,rpm:680,auto:true, spread:0.05,mag:30,reload:2.0,pellets:1,supp:false,desc:"Hohe Feuerkraft"},
-  {id:"m870",name:"M870 SHOTGUN", dmg:12,rpm:80, auto:false,spread:0.17,mag:6,reload:2.4,pellets:7,supp:false,desc:"Verheerend auf kurze Distanz"}
+  {id:"m870",name:"M870 SHOTGUN", dmg:12,rpm:80, auto:false,spread:0.17,mag:6,reload:2.4,pellets:7,supp:false,desc:"Verheerend auf kurze Distanz"},
+  {id:"g17", name:"GLOCK 17",      dmg:26,rpm:420,auto:false,spread:0.06,mag:17,reload:1.1,pellets:1,supp:false,desc:"Schnelle Nachfolgeschüsse"},
+  {id:"taser",name:"TASER X26P",   dmg:0, rpm:60, auto:false,spread:0.01,mag:4,reload:2.6,pellets:1,supp:true, taser:true,desc:"Nicht-tödlich: betäubt Täter 4 s – dann [J] festnehmen!"},
+  {id:"p90", name:"FN P90",        dmg:18,rpm:900,auto:true, spread:0.08,mag:50,reload:2.2,pellets:1,supp:false,desc:"Riesiges Magazin, hohe Feuerrate"},
+  {id:"benelli",name:"M4 SUPER 90",dmg:11,rpm:150,auto:true, spread:0.15,mag:8,reload:2.6,pellets:6,supp:false,desc:"Automatische Shotgun"},
+  {id:"scar",name:"SCAR-H",        dmg:40,rpm:450,auto:true, spread:0.045,mag:20,reload:2.1,pellets:1,supp:false,desc:"Starker Karabiner für schwere Ziele"}
 ];
 const ARMORS=[
   {id:"light",name:"LEICHTE WESTE",hp:100,speed:1.12,desc:"Schnell, weniger Schutz"},
@@ -368,6 +373,7 @@ function sfx(type){
     case "pick": tone(1200,900,0.04,0.15,"square");break;
     case "reload":tone(500,300,0.08,0.25,"square");break;
     case "peek": tone(1600,1200,0.06,0.12,"sine");break;
+    case "taser": tone(1400,300,0.09,0.35,"sawtooth");tone(2200,500,0.07,0.25,"square");break;
     case "win":  [440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,f,0.25,0.3,"triangle"),i*160));break;
     case "lose": [330,262,196,131].forEach((f,i)=>setTimeout(()=>tone(f,f*0.9,0.3,0.35,"sawtooth"),i*200));break;
   }
@@ -540,12 +546,12 @@ function update(dt){
 function fireWeapon(){
   const g=game,p=g.player,w=g.weapon;
   p.ammo--;p.recoil=1;
-  sfx(w.supp?"sup":"shot");
+  sfx(w.taser?"taser":(w.supp?"sup":"shot"));
   const base=w.spread*(aimingNow()?0.4:1)*(1+p.recoil*0.8);
   for(let i=0;i<w.pellets;i++){
     const a=p.angle+(Math.random()-0.5)*2*base;
     g.bullets.push({x:p.x+Math.cos(p.angle)*16,y:p.y+Math.sin(p.angle)*16,
-      vx:Math.cos(a)*780,vy:Math.sin(a)*780,dmg:w.dmg,fromP:true,life:0.7});
+      vx:Math.cos(a)*(w.taser?900:780),vy:Math.sin(a)*(w.taser?900:780),dmg:w.dmg,fromP:true,life:0.7,taser:!!w.taser});
   }
   g.sparks.push({x:p.x+Math.cos(p.angle)*22,y:p.y+Math.sin(p.angle)*22,t:0.06,big:true});
   alertEnemies(p.x,p.y,w.supp?170:430);
@@ -749,7 +755,14 @@ function updateBullets(dt){
         for(const e of g.enemies){
           if(e.dead||e.arrested)continue;
           if(Math.hypot(e.x-b.x,e.y-b.y)<11){
-            e.hp-=b.dmg;hit=true;
+            hit=true;
+            if(b.taser){
+              e.stun=Math.max(e.stun,4);e.state="stunned";e.lastSeen={x:p.x,y:p.y};
+              g.floats.push({x:e.x,y:e.y-24,t:1.2,txt:"ZAP!",col:"#7af0ff"});
+              addMsg("Täter betäubt – mit [J] festnehmen!","#7af0ff");
+              break;
+            }
+            e.hp-=b.dmg;
             if(!e.surrendered){
               e.lastSeen={x:p.x,y:p.y};e.alertT=6;
               if(e.hp<=0){e.dead=true;g.kills++;addMsg("Täter ausgeschaltet.","#e0483e");checkObjective();}
@@ -758,7 +771,7 @@ function updateBullets(dt){
             break;
           }
         }
-        if(!hit)for(const h of g.hostages){
+        if(!hit&&!b.taser)for(const h of g.hostages){
           if(h.dead||h.secured)continue;
           if(Math.hypot(h.x-b.x,h.y-b.y)<11){
             h.dead=true;hit=true;
@@ -904,7 +917,7 @@ function draw(){
   if(p.flash){ctx.fillStyle="#fff8d0";ctx.fillRect(20,-2,4,4);}
   ctx.restore();
   g.bullets.forEach(b=>{
-    ctx.strokeStyle=b.fromP?"#ffe28a":"#ff7a5e";ctx.lineWidth=2;
+    ctx.strokeStyle=b.taser?"#7af0ff":(b.fromP?"#ffe28a":"#ff7a5e");ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(b.x,b.y);
     ctx.lineTo(b.x-b.vx*0.014,b.y-b.vy*0.014);ctx.stroke();ctx.lineWidth=1;
   });

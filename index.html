@@ -1944,41 +1944,146 @@ function drawViewmodel(){
     return;
   }
   const ads=p.adsT||0;
-  const sc=1.9+0.3*ads,rot=-2.0+rec*0.04*(1-ads*0.6);
-  const sdx=-4.5*sc,sdy=-80.5*sc,mdx=48*sc,mdy=-67*sc;
-  const cr=Math.cos(rot),sr=Math.sin(rot);
-  const srx=sdx*cr-sdy*sr,sry=sdx*sr+sdy*cr;
-  const mrx=mdx*cr-mdy*sr,mry=mdx*sr+mdy*cr;
-  const hx0=CW*0.60-mrx,hy0=CH*0.86-mry;
-  const gx0=hx0+((CW/2-srx)-hx0)*ads+bob*0.5*(1-ads*0.8)+rec*8*(1-ads*0.7);
-  const gy0=hy0+((CH/2-sry)-hy0)*ads+rec*30*(1-ads*0.7)+rl*(1-ads*0.5)+bob*0.3*(1-ads*0.8);
-  ctx.save();
-  ctx.translate(gx0,gy0);
-  ctx.rotate(rot);
-  ctx.scale(sc,sc);
-  drawGunShape(w.def.view);
-  ctx.restore();
-  const mzx=gx0+mrx,mzy=gy0+mry;
-  for(const hnd of vmHands){
-    const hx3=hnd[0]*sc,hy3=hnd[1]*sc;
-    const px2=gx0+hx3*cr-hy3*sr,py2=gy0+hx3*sr+hy3*cr;
-    const dx2=CW+120-px2,dy2=CH+160-py2,dl=Math.hypot(dx2,dy2)||1;
-    const ux2=dx2/dl,uy2=dy2/dl,L2=dl*0.75+60;
-    const w1=hnd[2]*sc*1.25,w2=w1*1.4,nx2=-uy2,ny2=ux2;
+  const v=w.def.view;
+  const k=CW/960,wd=1+0.15*ads;
+  const CFG={
+    rifle:{L1:340,L2:155,dotUp:30,stock:1,mag:1,vents:1,optic:1},
+    smg:{L1:300,L2:110,dotUp:12,stock:0.8,mag:1,vents:0,optic:0},
+    shotgun:{L1:330,L2:175,dotUp:12,stock:0.85,mag:0,vents:0,optic:0,pump:1},
+    pistol:{L1:230,L2:30,dotUp:12,stock:0,mag:0,vents:0,optic:0,short:1},
+    taser:{L1:230,L2:26,dotUp:12,stock:0,mag:0,vents:0,optic:0,short:1,taser:1}
+  }[v]||{L1:340,L2:155,dotUp:30,stock:1,mag:1,vents:1,optic:1};
+  let ax=CW*0.62-CW*0.88,ay=CH*0.60-CH*0.95;
+  const al=Math.hypot(ax,ay);ax/=al;ay/=al;
+  const qx=-ay,qy=ax;
+  const sx=CW*0.62+((CW/2)-CW*0.62)*ads+bob*0.5*(1-ads*0.8)+rec*10*(1-ads*0.7);
+  const sy=CH*0.60+((CH/2+CFG.dotUp*wd)-CH*0.60)*ads+rec*22*(1-ads*0.7)+rl*(1-ads*0.5)+bob*0.3*(1-ads*0.8);
+  const L1=CFG.L1*k*(1+0.1*ads),L2=CFG.L2*k*(1-0.55*ads)*(1+0.1*ads);
+  const Ltot=L1+L2;
+  const stx=sx-ax*L1,sty=sy-ay*L1;
+  const P=t=>[stx+ax*t,sty+ay*t];
+  function quad(t0,w0,t1,w1,fill){
+    const A=P(t0*Ltot),B=P(t1*Ltot);
+    ctx.fillStyle=fill;
+    ctx.beginPath();
+    ctx.moveTo(A[0]+qx*w0,A[1]+qy*w0);
+    ctx.lineTo(B[0]+qx*w1,B[1]+qy*w1);
+    ctx.lineTo(B[0]-qx*w1,B[1]-qy*w1);
+    ctx.lineTo(A[0]-qx*w0,A[1]-qy*w0);
+    ctx.closePath();ctx.fill();
+  }
+  function glove(x,y,r){
+    ctx.fillStyle="#3d4653";ctx.beginPath();ctx.ellipse(x,y,r*1.15,r,0,0,6.28);ctx.fill();
+    ctx.fillStyle="#4a5563";ctx.beginPath();ctx.ellipse(x-r*0.22,y-r*0.3,r*0.7,r*0.55,0,0,6.28);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,0.15)";ctx.beginPath();ctx.ellipse(x-r*0.4,y-r*0.45,r*0.34,r*0.24,0,0,6.28);ctx.fill();
+  }
+  function arm(x,y,tx,ty,w0){
+    const dx=tx-x,dy=ty-y,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,AL=dl+50;
+    const nx=-uy,ny=ux;
     ctx.fillStyle="#2e3540";
     ctx.beginPath();
-    ctx.moveTo(px2+nx2*w1,py2+ny2*w1);
-    ctx.lineTo(px2+ux2*L2+nx2*w2,py2+uy2*L2+ny2*w2);
-    ctx.lineTo(px2+ux2*L2-nx2*w2,py2+uy2*L2-ny2*w2);
-    ctx.lineTo(px2-nx2*w1,py2-ny2*w1);
+    ctx.moveTo(x+nx*w0,y+ny*w0);
+    ctx.lineTo(x+ux*AL+nx*w0*1.3,y+uy*AL+ny*w0*1.3);
+    ctx.lineTo(x+ux*AL-nx*w0*1.3,y+uy*AL-ny*w0*1.3);
+    ctx.lineTo(x-nx*w0,y-ny*w0);
     ctx.closePath();ctx.fill();
-    ctx.fillStyle="#3d4653";
-    ctx.beginPath();ctx.ellipse(px2,py2,w1*1.6,w1*1.6,0,0,6.28);ctx.fill();
-    ctx.fillStyle="#4a5563";
-    ctx.beginPath();ctx.ellipse(px2-w1*0.25,py2-w1*0.3,w1*0.8,w1*0.65,0,0,6.28);ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,0.15)";
-    ctx.beginPath();ctx.ellipse(px2-w1*0.4,py2-w1*0.45,w1*0.4,w1*0.3,0,0,6.28);ctx.fill();
   }
+  if(CFG.short){
+    quad(0.06,15*wd,1,11*wd,"#2e3540");
+    quad(0.06,15*wd,0.1,16*wd,"#232830");
+    ctx.fillStyle="#1d2127";
+    ctx.beginPath();
+    const G0=P(0.06*Ltot);
+    ctx.moveTo(G0[0]-10*wd,G0[1]);
+    ctx.lineTo(G0[0]+24*wd,G0[1]+4*wd);
+    ctx.lineTo(G0[0]+30*wd,G0[1]+70*wd);
+    ctx.lineTo(G0[0]-8*wd,G0[1]+74*wd);
+    ctx.closePath();ctx.fill();
+    if(CFG.taser){
+      ctx.strokeStyle="#9aa5b3";ctx.lineWidth=3*wd;
+      ctx.beginPath();ctx.moveTo(P(0.92*Ltot)[0],P(0.92*Ltot)[1]-7*wd);ctx.lineTo(P(Ltot)[0],P(Ltot)[1]-13*wd);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(P(0.92*Ltot)[0],P(0.92*Ltot)[1]+7*wd);ctx.lineTo(P(Ltot)[0],P(Ltot)[1]+13*wd);ctx.stroke();
+      ctx.fillStyle="#c9a227";ctx.fillRect(sx-9*wd,sy-8*wd,18*wd,5*wd);
+    }else{
+      ctx.fillStyle="#0d1116";ctx.fillRect(sx-7*wd,sy-2*wd,14*wd,4*wd);
+    }
+    ctx.fillStyle="#1d2127";ctx.fillRect(sx-4*wd,sy-CFG.dotUp*wd-9*wd,8*wd,10*wd);
+    ctx.fillStyle="#e8ecf2";ctx.beginPath();ctx.arc(sx,sy-CFG.dotUp*wd-9*wd,2.4*wd,0,6.28);ctx.fill();
+    const h1=P(0.1*Ltot),h2=P(0.16*Ltot);
+    arm(h2[0]-16*wd,h2[1]+30*wd,CW*0.30,CH+180,16*wd);
+    glove(h2[0]-16*wd,h2[1]+30*wd,15*wd);
+    arm(h1[0]+8*wd,h1[1]+32*wd,CW+150,CH+150,17*wd);
+    glove(h1[0]+8*wd,h1[1]+32*wd,16*wd);
+  }else{
+    if(CFG.stock>0){
+      quad(0,42*wd*CFG.stock+8,0.05,40*wd*CFG.stock+6,"#181b20");
+      quad(0.04,40*wd*CFG.stock+8,0.24,30*wd,"#22262d");
+    }
+    quad(0.22,30*wd,0.66,26*wd,"#2b313a");
+    quad(0.24,25*wd,0.64,21*wd,"#343c47");
+    const G=P(0.44*Ltot);
+    ctx.fillStyle="#1d2127";
+    ctx.beginPath();
+    ctx.moveTo(G[0]-qx*22*wd,G[1]-qy*22*wd);
+    ctx.lineTo(G[0]-qx*22*wd+16*wd,G[1]-qy*22*wd+8*wd);
+    ctx.lineTo(G[0]-qx*22*wd+32*wd,G[1]-qy*22*wd+58*wd);
+    ctx.lineTo(G[0]-qx*22*wd+2*wd,G[1]-qy*22*wd+62*wd);
+    ctx.closePath();ctx.fill();
+    if(CFG.mag){
+      const M0=P(0.52*Ltot);
+      ctx.fillStyle="#1a1f27";
+      ctx.beginPath();
+      ctx.moveTo(M0[0]-qx*18*wd,M0[1]-qy*18*wd);
+      ctx.lineTo(M0[0]+qx*2*wd,M0[1]+qy*2*wd);
+      ctx.lineTo(M0[0]+20*wd+8,M0[1]+66*wd);
+      ctx.lineTo(M0[0]-10*wd+8,M0[1]+70*wd);
+      ctx.closePath();ctx.fill();
+      if(v==="rifle"){
+        ctx.fillStyle="#151a21";
+        ctx.beginPath();
+        ctx.moveTo(M0[0]+16*wd+8,M0[1]+64*wd);
+        ctx.lineTo(M0[0]+30*wd+20,M0[1]+100*wd);
+        ctx.lineTo(M0[0]+2*wd+20,M0[1]+104*wd);
+        ctx.lineTo(M0[0]-10*wd+8,M0[1]+70*wd);
+        ctx.closePath();ctx.fill();
+      }
+    }
+    quad(0.66,19*wd,0.88,13*wd,"#262c36");
+    if(CFG.vents){
+      ctx.fillStyle="#14171d";
+      for(let i=0;i<6;i++){
+        const q=P((0.70+i*0.028)*Ltot);
+        ctx.fillRect(q[0]-2*wd,q[1]-8*wd,4*wd,16*wd);
+      }
+    }
+    if(CFG.pump)quad(0.72,17*wd,0.84,16*wd,"#3a3025");
+    quad(0.88,5*wd,1,4.5*wd,"#14171d");
+    quad(0.94,7.5*wd,1,7*wd,"#20252d");
+    const F=P(0.90*Ltot);
+    ctx.fillStyle="#1d2127";
+    ctx.beginPath();
+    ctx.moveTo(F[0]-5*wd,F[1]);
+    ctx.lineTo(F[0]+5*wd,F[1]);
+    ctx.lineTo(F[0],F[1]-14*wd);
+    ctx.closePath();ctx.fill();
+    if(CFG.optic){
+      ctx.fillStyle="#232830";ctx.fillRect(sx-14*wd,sy-16*wd,28*wd,16*wd);
+      ctx.fillStyle="#10151c";ctx.beginPath();ctx.arc(sx,sy-CFG.dotUp*wd,13*wd,0,6.28);ctx.fill();
+      ctx.fillStyle="#16303f";ctx.beginPath();ctx.arc(sx,sy-CFG.dotUp*wd,10*wd,0,6.28);ctx.fill();
+      ctx.fillStyle="rgba(122,200,255,0.35)";ctx.beginPath();ctx.arc(sx-3*wd,sy-CFG.dotUp*wd-3*wd,4*wd,0,6.28);ctx.fill();
+      ctx.fillStyle="#ff4038";ctx.beginPath();ctx.arc(sx,sy-CFG.dotUp*wd,2.6*wd,0,6.28);ctx.fill();
+    }else{
+      ctx.fillStyle="#1d2127";ctx.fillRect(sx-10*wd,sy-CFG.dotUp*wd-6*wd,20*wd,8*wd);
+      ctx.fillStyle="#0d1116";ctx.fillRect(sx-3*wd,sy-CFG.dotUp*wd-10*wd,6*wd,8*wd);
+    }
+    const H2=P(0.76*Ltot);
+    arm(H2[0]-6*wd,H2[1]+22*wd,CW*0.30,CH+180,15*wd);
+    glove(H2[0]-6*wd,H2[1]+22*wd,15*wd);
+    const H1=P(0.42*Ltot);
+    arm(H1[0]+18*wd,H1[1]+46*wd,CW+150,CH+150,17*wd);
+    glove(H1[0]+18*wd,H1[1]+46*wd,16*wd);
+  }
+  const mzx=P(Ltot)[0],mzy=P(Ltot)[1];
   if(p.muzzleT>0){
     const mx=mzx,my=mzy;
     const grd=ctx.createRadialGradient(mx,my,2,mx,my,60);

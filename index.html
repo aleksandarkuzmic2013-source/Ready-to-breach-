@@ -1362,6 +1362,16 @@ const SPR={
   })
 };
 const PROPCFG={T:["tree",1.1,2.2],u:["bush",0.9,0.5],b:["bed",1.6,0.65],s:["sofa",1.5,0.7],t:["table",1.3,0.55],k:["shelf",1.1,1.4],L:["lamp",0.55,2.8],F:["fridge",0.85,1.55],V:["tv",1.15,0.85],p:["plant",0.5,0.95],C:["crate",0.95,0.95],Z:["fuel",0.62,1.5]};
+const BOXCFG={
+  b:{w:1.5,d:0.95,h:0.45,c:[124,96,68],t:[216,222,230]},
+  s:{w:1.4,d:0.85,h:0.52,c:[112,91,70],t:[128,103,80]},
+  t:{w:1.1,d:0.8,h:0.55,c:[108,82,55],t:[134,105,71]},
+  k:{w:0.9,d:0.45,h:0.95,c:[76,60,42],t:[94,76,54]},
+  F:{w:0.7,d:0.6,h:0.92,c:[172,178,186],t:[214,220,226]},
+  V:{w:1.1,d:0.35,h:0.55,c:[27,30,36],t:[44,48,56]},
+  C:{w:0.85,d:0.85,h:0.8,c:[140,108,70],t:[168,132,88]},
+  Z:{w:0.55,d:0.5,h:0.95,c:[172,58,50],t:[204,84,72]}
+};
 
 function mixFog(col,f){
   if(f<=0)return col;
@@ -1478,6 +1488,62 @@ function render(){
   }
   i2d.putImageData(img,0,0);
 
+  const shade=Math.min(1.3,ambient*1.5+muzzle);
+  g.props.forEach(pr=>{
+    const bc=BOXCFG[pr.kind];
+    if(!bc)return;
+    const along=Math.abs(((pr.rot||0)%Math.PI)-Math.PI/2)<0.01;
+    const hx=(along?bc.w:bc.d)/2,hy=(along?bc.d:bc.w)/2;
+    const X0=pr.x-hx,X1=pr.x+hx,Y0=pr.y-hy,Y1=pr.y+hy;
+    for(let x=0;x<RW;x++){
+      const camX=2*x/RW-1;
+      const rX=dirX+plX*camX,rY=dirY+plY*camX;
+      let t0=-1e9,t1=1e9,ax0=0;
+      if(Math.abs(rX)>1e-9){
+        let ta=(X0-p.x)/rX,tb=(X1-p.x)/rX;
+        if(ta>tb){const q=ta;ta=tb;tb=q;}
+        t0=ta;t1=tb;ax0=0;
+      }else if(p.x<X0||p.x>X1)continue;
+      if(Math.abs(rY)>1e-9){
+        let ta=(Y0-p.y)/rY,tb=(Y1-p.y)/rY;
+        if(ta>tb){const q=ta;ta=tb;tb=q;}
+        if(ta>t0){t0=ta;ax0=1;}
+        if(tb<t1)t1=tb;
+      }else if(p.y<Y0||p.y>Y1)continue;
+      if(t1<=0.01||t0<=0.01||t0>=t1)continue;
+      const kk=dirX*rX+dirY*rY;
+      if(kk<=1e-6)continue;
+      const p0=t0*kk,p1=t1*kk;
+      if(p0>=zbuf[x])continue;
+      const fog=Math.min(0.85,Math.max(0,(p0-7)/16));
+      i2d.globalAlpha=Math.max(0,1-fog);
+      const yTop=horizon+RH*(0.5-bc.h)/p0;
+      const yBot=horizon+RH*0.5/p0;
+      const fA=ax0===0?0.82:0.6;
+      const r=(bc.c[0]*fA*shade)|0,gg=(bc.c[1]*fA*shade)|0,b=(bc.c[2]*fA*shade)|0;
+      const y0=Math.max(0,Math.ceil(yTop)),y1=Math.min(RH,Math.floor(yBot));
+      if(y1>y0){
+        i2d.fillStyle="rgb("+r+","+gg+","+b+")";
+        i2d.fillRect(x,y0,1,y1-y0);
+        const band=Math.max(1,((y1-y0)*0.18)|0);
+        i2d.fillStyle="rgba(0,0,0,0.28)";
+        i2d.fillRect(x,y1-band,1,band);
+        i2d.fillStyle="rgba(255,255,255,0.12)";
+        i2d.fillRect(x,y0,1,Math.max(1,band>>1));
+      }
+      if(bc.h<0.5){
+        const yA=horizon+RH*(0.5-bc.h)/p0,yB=horizon+RH*(0.5-bc.h)/p1;
+        const ya=Math.max(0,Math.ceil(Math.min(yA,yB))),yb=Math.min(RH,Math.floor(Math.max(yA,yB)));
+        if(yb>ya){
+          i2d.fillStyle="rgb("+((bc.t[0]*shade)|0)+","+((bc.t[1]*shade)|0)+","+((bc.t[2]*shade)|0)+")";
+          i2d.fillRect(x,ya,1,yb-ya);
+        }
+      }
+      i2d.globalAlpha=1;
+      zbuf[x]=Math.min(zbuf[x],p0);
+    }
+  });
+
   const sprites=[];
   g.enemies.forEach(e=>{
     if(e.dead){sprites.push({x:e.x,y:e.y,img:SPR.enemyDead,sw:0.85,sh:0.32,a:1});return;}
@@ -1496,7 +1562,7 @@ function render(){
   });
   g.nades.forEach(n=>sprites.push({x:n.x,y:n.y,img:SPR.nade,sw:0.12,sh:0.16,a:1}));
   g.impacts.forEach(m=>sprites.push({x:m.x,y:m.y,img:SPR.impact,sw:0.14,sh:0.14,a:Math.min(1,m.t*4)}));
-  g.props.forEach(pr=>{const pc=PROPCFG[pr.kind];sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1,rot:pr.rot||0,flat:!(pr.kind==="T"||pr.kind==="u"||pr.kind==="L")});});
+  g.props.forEach(pr=>{if(BOXCFG[pr.kind])return;const pc=PROPCFG[pr.kind];sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1,rot:pr.rot||0,flat:!(pr.kind==="T"||pr.kind==="u"||pr.kind==="L")});});
   sprites.push({x:g.exit.x,y:g.exit.y,img:SPR.van,sw:1.7,sh:1.25,a:1,pulse:g.exitActive,rot:g.exit.rot||0,flat:true});
 
   const invDet=1/(plX*dirY-dirX*plY);

@@ -1817,17 +1817,21 @@ function drawMinimap(){
   ctx.restore();
   ctx.globalAlpha=1;
 }
+const vmHands=[];
 function drawGunShape(v){
   const c=ctx;
+  vmHands.length=0;
   function metal(x,y,w,h,base){
     const g2=c.createLinearGradient(0,y,0,y+h);
     g2.addColorStop(0,"#3d444f");g2.addColorStop(0.45,base);g2.addColorStop(1,"#10141a");
     c.fillStyle=g2;c.fillRect(x,y,w,h);
   }
   function hand(x,y,w,h){
-    c.fillStyle="#262c34";c.beginPath();c.ellipse(x,y,w*1.35,h*1.35,0,0,6.28);c.fill();
-    c.fillStyle="#313842";c.beginPath();c.ellipse(x-w*0.2,y-h*0.3,w*0.75,h*0.65,0,0,6.28);c.fill();
-    c.fillStyle="rgba(255,255,255,0.12)";c.beginPath();c.ellipse(x-w*0.35,y-h*0.42,w*0.36,h*0.28,0,0,6.28);c.fill();
+    vmHands.push([x,y,w,h]);
+    w*=1.3;h*=1.3;
+    c.fillStyle="#3d4653";c.beginPath();c.ellipse(x,y,w*1.35,h*1.35,0,0,6.28);c.fill();
+    c.fillStyle="#4a5563";c.beginPath();c.ellipse(x-w*0.2,y-h*0.3,w*0.75,h*0.65,0,0,6.28);c.fill();
+    c.fillStyle="rgba(255,255,255,0.16)";c.beginPath();c.ellipse(x-w*0.35,y-h*0.42,w*0.36,h*0.28,0,0,6.28);c.fill();
   }
   if(v==="rifle"){
     metal(-46,-60,18,12,"#1e222a");
@@ -1955,6 +1959,26 @@ function drawViewmodel(){
   drawGunShape(w.def.view);
   ctx.restore();
   const mzx=gx0+mrx,mzy=gy0+mry;
+  for(const hnd of vmHands){
+    const hx3=hnd[0]*sc,hy3=hnd[1]*sc;
+    const px2=gx0+hx3*cr-hy3*sr,py2=gy0+hx3*sr+hy3*cr;
+    const dx2=CW+120-px2,dy2=CH+160-py2,dl=Math.hypot(dx2,dy2)||1;
+    const ux2=dx2/dl,uy2=dy2/dl,L2=dl*0.75+60;
+    const w1=hnd[2]*sc*1.25,w2=w1*1.4,nx2=-uy2,ny2=ux2;
+    ctx.fillStyle="#2e3540";
+    ctx.beginPath();
+    ctx.moveTo(px2+nx2*w1,py2+ny2*w1);
+    ctx.lineTo(px2+ux2*L2+nx2*w2,py2+uy2*L2+ny2*w2);
+    ctx.lineTo(px2+ux2*L2-nx2*w2,py2+uy2*L2-ny2*w2);
+    ctx.lineTo(px2-nx2*w1,py2-ny2*w1);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#3d4653";
+    ctx.beginPath();ctx.ellipse(px2,py2,w1*1.6,w1*1.6,0,0,6.28);ctx.fill();
+    ctx.fillStyle="#4a5563";
+    ctx.beginPath();ctx.ellipse(px2-w1*0.25,py2-w1*0.3,w1*0.8,w1*0.65,0,0,6.28);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,0.15)";
+    ctx.beginPath();ctx.ellipse(px2-w1*0.4,py2-w1*0.45,w1*0.4,w1*0.3,0,0,6.28);ctx.fill();
+  }
   if(p.muzzleT>0){
     const mx=mzx,my=mzy;
     const grd=ctx.createRadialGradient(mx,my,2,mx,my,60);

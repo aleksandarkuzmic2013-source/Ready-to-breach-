@@ -462,7 +462,13 @@ function buildMission(mapIdx){
       }
       const oc=",rwRLca";
       floorOut[y][x]=(oc.includes(rows[y][x-1])||oc.includes(rows[y][x+1]))?1:0;
-      if("castubkTFVpC".includes(c)){solid[y][x]=3;props.push({x:x+0.5,y:y+0.5,kind:c});continue;}
+      if("castubkTFVpC".includes(c)){
+        solid[y][x]=3;
+        let rt=0;
+        if((y>0&&solid[y-1][x]===1)||(y<GH-1&&solid[y+1][x]===1))rt=Math.PI/2;
+        props.push({x:x+0.5,y:y+0.5,kind:c,rot:rt});
+        continue;
+      }
       if(c==="r"){floorOut[y][x]=2;continue;}
       if(c==="R"){floorOut[y][x]=4;continue;}
       if(c==="w"){floorOut[y][x]=3;continue;}
@@ -484,6 +490,7 @@ function buildMission(mapIdx){
       else if(c==="h")ents.push({kind:"hostage",x:x+0.5,y:y+0.5});
     }
   }
+  if(exit){const ex=exit.x|0,ey=exit.y|0;exit.rot=((ey>0&&solid[ey-1][ex]===1)||(ey<GH-1&&solid[ey+1][ex]===1))?Math.PI/2:0;}
   function doorAt(tx,ty){return doors.find(dr=>dr.tx===tx&&dr.ty===ty);}
   function solidAt(x,y){
     const tx=Math.floor(x),ty=Math.floor(y);
@@ -781,7 +788,7 @@ function doShout(){
     if(e.dead||e.arrested||e.surrendered)return;
     const dist=Math.hypot(e.x-p.x,e.y-p.y);
     if(dist<8&&angDiff(Math.atan2(e.y-p.y,e.x-p.x),p.a)<0.8&&g.los(p.x,p.y,e.x,e.y)){
-      let chance=dist<4?0.95:0.7;
+      let chance=dist<4?0.5:0.25;
       if(e.state==="aim"||e.state==="shoot")chance*=0.55;
       if(e.stun>0)chance=1;
       if(Math.random()<chance){
@@ -848,7 +855,7 @@ function explodeNade(n){
     const dist=Math.hypot(e.x-n.x,e.y-n.y);
     if(dist<6&&g.los(n.x,n.y,e.x,e.y)){
       e.stun=5;e.state="stunned";
-      if(Math.random()<0.6){
+      if(Math.random()<0.45){
         e.surrendered=true;e.state="surrender";
         g.floats.push({x:e.x,y:e.y,t:1.4,txt:"Ich gebe auf!",col:"#3ecf6e"});
       }
@@ -1165,17 +1172,27 @@ function personSprite(cfg){
       g.fillText("\u2736",8,16);g.fillText("\u2736",42,10);g.fillText("\u2736",24,4);
     }else if(pose==="aim"||pose==="shoot"){
       g.fillStyle=sk;rr(g,40,ty+8,7,12,3);rr(g,22,ty+14,20,7,3);
-      g.fillStyle="#15181e";rr(g,26,ty+14,30,5,2);
-      g.fillStyle="#0d1013";g.fillRect(52,ty+12,9,3);g.fillRect(30,ty+19,6,8);
+      g.fillStyle="#101318";rr(g,12,ty+12,12,9,2);
+      g.fillStyle="#15181e";rr(g,22,ty+13,34,6,2);
+      g.fillStyle="#0d1013";g.fillRect(54,ty+14,11,3);
+      g.fillStyle="#22262e";rr(g,30,ty+6,12,4,1);
+      g.fillStyle="#1a1e24";rr(g,34,ty+19,7,10,2);
+      g.fillStyle="#2b323c";g.fillRect(24,ty+12,3,8);
       if(pose==="shoot"){
-        g.fillStyle="#ffd76a";g.beginPath();g.arc(62,ty+14,5,0,6.28);g.fill();
-        g.fillStyle="rgba(255,215,106,0.45)";g.beginPath();g.arc(62,ty+14,9,0,6.28);g.fill();
+        g.fillStyle="#ffd76a";g.beginPath();g.arc(65,ty+15,5,0,6.28);g.fill();
+        g.fillStyle="rgba(255,215,106,0.45)";g.beginPath();g.arc(65,ty+15,9,0,6.28);g.fill();
       }
     }else if(kneel){
       g.fillStyle=sk;rr(g,12,ty+6,7,20,3);rr(g,45,ty+6,7,20,3);
     }else{
       g.fillStyle=sk;rr(g,13,ty+2,7,26,3);rr(g,44,ty+2,7,26,3);
       if(pose==="walk2"){rr(g,44,ty+2,7,22,3);}
+      g.fillStyle="#101318";rr(g,10,ty+24,11,8,2);
+      g.fillStyle="#191d23";rr(g,18,ty+24,32,6,2);
+      g.fillStyle="#0d1013";g.fillRect(48,ty+25,10,3);
+      g.fillStyle="#22262e";rr(g,26,ty+18,11,4,1);
+      g.fillStyle="#1a1e24";rr(g,32,ty+30,6,9,2);
+      g.fillStyle=sk;g.beginPath();g.arc(26,ty+26,4,0,6.28);g.fill();g.beginPath();g.arc(44,ty+27,4,0,6.28);g.fill();
     }
   });
 }
@@ -1465,8 +1482,8 @@ function render(){
   });
   g.nades.forEach(n=>sprites.push({x:n.x,y:n.y,img:SPR.nade,sw:0.12,sh:0.16,a:1}));
   g.impacts.forEach(m=>sprites.push({x:m.x,y:m.y,img:SPR.impact,sw:0.14,sh:0.14,a:Math.min(1,m.t*4)}));
-  g.props.forEach(pr=>{const pc=PROPCFG[pr.kind];sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1});});
-  sprites.push({x:g.exit.x,y:g.exit.y,img:SPR.van,sw:1.7,sh:1.25,a:1,pulse:g.exitActive});
+  g.props.forEach(pr=>{const pc=PROPCFG[pr.kind];sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1,rot:pr.rot||0,flat:!(pr.kind==="T"||pr.kind==="u"||pr.kind==="L")});});
+  sprites.push({x:g.exit.x,y:g.exit.y,img:SPR.van,sw:1.7,sh:1.25,a:1,pulse:g.exitActive,rot:g.exit.rot||0,flat:true});
 
   const invDet=1/(plX*dirY-dirX*plY);
   sprites.forEach(s=>{s.dist=(s.x-p.x)*(s.x-p.x)+(s.y-p.y)*(s.y-p.y);});
@@ -1478,7 +1495,8 @@ function render(){
     if(ty<=0.15||ty>35)return;
     const scrX=(RW/2)*(1+tx/ty);
     const h=RH/ty;
-    const sw=h*s.sw,sh=h*s.sh;
+    let sw=h*s.sw;const sh=h*s.sh;
+    if(s.flat)sw*=0.35+0.65*Math.abs(Math.cos(p.a-(s.rot||0)));
     const bottom=horizon+h/2;
     const top=bottom-sh;
     const x0=Math.floor(scrX-sw/2),x1=Math.ceil(scrX+sw/2);

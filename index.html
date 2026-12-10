@@ -58,6 +58,13 @@
   #slots .on{color:var(--acc)}
   #obj{position:absolute;top:14px;left:16px;text-align:left;color:var(--dim);font-size:12px;letter-spacing:1px;line-height:1.7;background:rgba(5,8,12,.45);padding:6px 10px;border-radius:4px}
   #obj b{color:#fff}
+  #bcam{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-family:Consolas,monospace;font-size:11px;letter-spacing:1px;color:#cfe8b0;background:rgba(5,8,12,.55);padding:3px 12px;border-radius:3px;white-space:nowrap;z-index:12}
+  #bcam .rec{color:#ff5040;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  #obj .objh{color:#e8c84a;font-size:10px;letter-spacing:2px;margin-bottom:4px;font-weight:700}
+  #obj .objl{display:flex;justify-content:space-between;gap:14px;font-size:11.5px;color:#e2e9f2;line-height:1.65}
+  #obj .objl b{color:#e8c84a}
+  #obj .objl.win span,#obj .objl.win b{color:#3ecf6e}
   #msgs{position:absolute;top:64px;left:16px;width:330px}
   .msg{color:var(--txt);background:rgba(8,12,18,.8);border-left:3px solid var(--blue);padding:4px 9px;margin-bottom:4px;font-size:12px;border-radius:2px;animation:fadeout 4s forwards}
   @keyframes fadeout{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
@@ -82,6 +89,7 @@
   <div id="hud">
     <div id="msgs"></div>
     <div id="obj"></div>
+    <div id="bcam"></div>
     <div id="hpbar"><div class="lbl">ZUSTAND</div><div id="hpout"><div id="hpin"></div></div></div>
     <div id="slots"></div>
     <div id="ammo"><div class="w" id="wname"></div><div class="a" id="ammonum"></div><div class="g" id="nades"></div></div>
@@ -149,26 +157,26 @@
 const MAPS=[
 {name:"Vorstadthaus",diff:"easy",tex:0,rows:[
 "################################",
-"#,#####,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,#####,,,,T,,,,,,,,,T,,,,u,,,,#",
-"#,#####,,P,,,,,,,,,,,,,,,,,,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,#########D#########,,,,#",
-"#,,,,,,,#........#........#,,,,#",
-"#,,,,,,,#..b.....#..s..e..#,,,,#",
-"#,,,,,,,#........d........D,,,,#",
-"#,,,,,,,#..t.....#........#,,,,#",
-"#,,,,,,,#....e...#...h....#,,,,#",
-"#,,,,,,,####D#####D########,,,,#",
-"#,,,,,,,#........#........#,,,,#",
-"#,,T,,,,#..s..h..#..b.....#,,,,#",
-"#,,,,,,,#........#....e...#,,,,#",
-"#,,,,,,,#..k.....d........#,,,,#",
-"#,,,,,,,#........#...t....#,,,,#",
-"#,,,,,,,#########D#########,,,,#",
-"#,,,,,,u,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,c,,,,,,,,,,,,X,,,,,,,T,,,,,,#",
+"#,,,,,,,,######D#######,,,,,,,,#",
+"#,,,,,,,,#...k.......k#,,,,,,,,#",
+"#,T,,,,,,#hb...#...s..#,,,,,,T,#",
+"#,,,,,,,,#.....#....h.#,,,,,,,,#",
+"#,,,,,,,,#..e..#..e...#,,,,,,,,#",
+"#,,,,,,,,#.........e..#,,,,,,,,#",
+"#,T,,,,,,######D#######,,,,,,,,#",
+"#,,,,,,,,,,,LwwRrwwL,,,,,,,,,,,#",
+"#,,u,,,,,,,,,wwRrww,,,,,,,,,u,,#",
+"#,,,,,,T,,,,,wwRrww,,,,,T,,,,,,#",
+"#,#####,,,,,,wwRrww,,,,,,#####,#",
+"#,#####,,,,,,wwRrww,,,,,,#####,#",
+"#,#####,,,,,,wwRrww,,,,,,#####,#",
+"#,#####,,,,,,wwRrww,,,,,,#####,#",
+"#,,,,,,,,,,,,wwRrww,,,,,,,,,,,,#",
+"#,,,,u,,,,,,,wwRrww,,,,,,,u,,,,#",
+"#,T,,,,,,,,,,wwRrww,,,,,,,,,,T,#",
+"#,,,,,T,,,,,,wwRrww,,,,,,T,,,,,#",
+"#,,,c,,,,,,,,wrPXrw,,,,,,,,a,,,#",
 "################################"
 ]},
 {name:"Tankstelle",diff:"easy",tex:3,rows:[
@@ -451,8 +459,18 @@ function buildMission(mapIdx){
         doors.push({tx:x,ty:y,open:0,target:0,locked:c==="D",broken:false,hp:4,peekT:0,peekBad:false});
         continue;
       }
-      floorOut[y][x]=(rows[y][x-1]===","||rows[y][x+1]===","||rows[y][x-1]===","||rows[y][x+1]===",")?1:0;
+      const oc=",rwRLca";
+      floorOut[y][x]=(oc.includes(rows[y][x-1])||oc.includes(rows[y][x+1]))?1:0;
       if("castubkT".includes(c)){solid[y][x]=3;props.push({x:x+0.5,y:y+0.5,kind:c});continue;}
+      if(c==="r"){floorOut[y][x]=2;continue;}
+      if(c==="R"){floorOut[y][x]=4;continue;}
+      if(c==="w"){floorOut[y][x]=3;continue;}
+      if(c==="L"){props.push({x:x+0.5,y:y+0.5,kind:"L"});continue;}
+      if(c==="P"||c==="X"){
+        const lch=rows[y][x-1],rch=rows[y][x+1];
+        if(lch==="r"||rch==="r"||lch==="R"||rch==="R")floorOut[y][x]=2;
+        else if(lch==="w"||rch==="w")floorOut[y][x]=3;
+      }
       if(c==="P")spawn={x:x+0.5,y:y+0.5};
       else if(c==="X")exit={x:x+0.5,y:y+0.5};
       else if(c==="e")ents.push({kind:"enemy",x:x+0.5,y:y+0.5});
@@ -988,6 +1006,26 @@ const TEX_FLOUT=makeTexCanvas(g=>{
   for(let i=0;i<300;i++){const v=r();g.fillStyle="rgba(255,255,255,"+(v*0.045)+")";g.fillRect(r()*64|0,r()*64|0,2,1);}
   g.fillStyle="rgba(0,0,0,0.3)";g.fillRect(0,0,64,1);
 });
+const TEX_ROAD=makeTexCanvas(g=>{
+  g.fillStyle="#22242a";g.fillRect(0,0,64,64);
+  const r=rnd(91);
+  for(let i=0;i<260;i++){const v=r();g.fillStyle="rgba(255,255,255,"+(v*0.05)+")";g.fillRect(r()*64|0,r()*64|0,2,1);}
+  for(let i=0;i<60;i++){g.fillStyle="rgba(0,0,0,"+(0.1+r()*0.15)+")";g.fillRect(r()*64|0,r()*64|0,3,2);}
+});
+const TEX_ROADLINE=makeTexCanvas(g=>{
+  g.fillStyle="#22242a";g.fillRect(0,0,64,64);
+  const r=rnd(91);
+  for(let i=0;i<260;i++){const v=r();g.fillStyle="rgba(255,255,255,"+(v*0.05)+")";g.fillRect(r()*64|0,r()*64|0,2,1);}
+  for(let i=0;i<60;i++){g.fillStyle="rgba(0,0,0,"+(0.1+r()*0.15)+")";g.fillRect(r()*64|0,r()*64|0,3,2);}
+  g.fillStyle="#c9a227";g.fillRect(30,0,4,38);
+  g.fillStyle="rgba(0,0,0,0.15)";g.fillRect(30,0,1,38);
+});
+const TEX_WALK=makeTexCanvas(g=>{
+  g.fillStyle="#3a3d44";g.fillRect(0,0,64,64);
+  const r=rnd(77);
+  for(let i=0;i<220;i++){const v=r();g.fillStyle="rgba(255,255,255,"+(v*0.05)+")";g.fillRect(r()*64|0,r()*64|0,2,1);}
+  g.fillStyle="rgba(0,0,0,0.4)";g.fillRect(0,0,64,2);g.fillRect(0,32,64,2);g.fillRect(0,0,2,64);g.fillRect(32,0,2,64);
+});
 const TEX_CEIL=makeTexCanvas(g=>{
   g.fillStyle="#171a20";g.fillRect(0,0,64,64);
   g.fillStyle="#101318";g.fillRect(0,30,64,3);g.fillRect(30,0,3,64);
@@ -1170,9 +1208,18 @@ const SPR={
     g.fillStyle="#7a6a4a";g.fillRect(18,14,14,14);g.fillRect(40,16,18,12);
     g.fillStyle="#5f7a8a";g.fillRect(20,44,16,14);g.fillRect(44,70,14,18);
     g.fillStyle="#8a6a5a";g.fillRect(18,98,20,10);
+  }),
+  lamp:spriteCanvas(48,160,g=>{
+    g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(24,154,10,4,0,0,6.28);g.fill();
+    g.fillStyle="#2a2e34";g.fillRect(20,26,8,128);
+    g.fillStyle="#3a3f46";g.fillRect(16,18,16,10);
+    const grd=g.createRadialGradient(24,30,2,24,30,26);
+    grd.addColorStop(0,"rgba(255,230,150,0.95)");grd.addColorStop(0.4,"rgba(255,210,110,0.35)");grd.addColorStop(1,"rgba(255,200,100,0)");
+    g.fillStyle=grd;g.beginPath();g.arc(24,30,26,0,6.28);g.fill();
+    g.fillStyle="#ffe9a8";g.fillRect(18,26,12,6);
   })
 };
-const PROPCFG={c:["police",1.7,0.95],a:["amb",1.7,1.05],T:["tree",1.1,2.2],u:["bush",0.9,0.5],b:["bed",1.6,0.65],s:["sofa",1.5,0.7],t:["table",1.3,0.55],k:["shelf",1.1,1.4]};
+const PROPCFG={c:["police",1.7,0.95],a:["amb",1.7,1.05],T:["tree",1.1,2.2],u:["bush",0.9,0.5],b:["bed",1.6,0.65],s:["sofa",1.5,0.7],t:["table",1.3,0.55],k:["shelf",1.1,1.4],L:["lamp",0.55,2.8]};
 
 function render(){
   const g=game,p=g.player;
@@ -1211,8 +1258,8 @@ function render(){
           col=texLight(tv,Math.min(255,(base+coneC[x]*ffall*0.7)*256)|0,false,false);
         }
       }else{
-        const outd=inb&&g.floorOut[cy][cx];
-        const tex=outd?TEX_FLOUT:TEX_FLIN;
+        const fv=inb?g.floorOut[cy][cx]:0;
+        const tex=fv===2?TEX_ROAD:fv===3?TEX_WALK:fv===4?TEX_ROADLINE:fv===1?TEX_FLOUT:TEX_FLIN;
         const tv=tex[(((fy-Math.floor(fy))*64)|0)*64+(((fx-Math.floor(fx))*64)|0)];
         col=texLight(tv,Math.min(255,(base+coneC[x]*ffall)*256)|0,false,false);
       }
@@ -1567,6 +1614,10 @@ const mouse={down:false,rdown:false};
 
 function updateHud(){
   const g=game,p=g.player,w=g.cur();
+  const tsec=14*3600+40*60+Math.floor(g.time);
+  const pad=n=>String(n).padStart(2,"0");
+  const bat=Math.max(5,87-Math.floor(g.time/30));
+  $("bcam").innerHTML='<span class="rec">\u25cf REC</span>&nbsp; AXON BODY 2 \u00b7 X82034567 \u00b7 2026-12-10 T'+pad(Math.floor(tsec/3600)%24)+":"+pad(Math.floor(tsec/60)%60)+":"+pad(tsec%60)+'Z \u00b7 BAT '+bat+"%";
   const hpr=Math.max(0,p.hp/p.maxhp);
   $("hpin").style.width=(hpr*100)+"%";
   $("hpin").style.background=hpr<0.3?"#e0483e":(hpr<0.6?"#e8b23a":"#3ecf6e");
@@ -1579,8 +1630,10 @@ function updateHud(){
   const alive=g.enemies.filter(e=>!e.dead&&!e.arrested).length;
   const done=g.enemies.length-alive;
   const sec=g.hostages.filter(h=>h.secured).length;
-  let obj="T\u00c4TER: <b>"+done+"/"+g.enemies.length+"</b> &nbsp; GEISELN: <b>"+sec+"/"+g.hostages.length+"</b>";
-  if(g.exitActive)obj+='<br><b style="color:#e8b23a">\u25b2 ZUM VAN ZUR\u00dcCKKEHREN!</b>';
+  let obj='<div class="objh">EINSATZZIELE</div>'+
+    '<div class="objl"><span>T\u00c4TER FESTNEHMEN</span><b>'+done+"/"+g.enemies.length+'</b></div>'+
+    '<div class="objl"><span>GEISELN SICHERN</span><b>'+sec+"/"+g.hostages.length+'</b></div>';
+  if(g.exitActive)obj+='<div class="objl win"><span>ZUM VAN ZUR\u00dcCK</span><b>\u25b2</b></div>';
   $("obj").innerHTML=obj;
   let pr="";
   const dr=nearDoor();

@@ -56,9 +56,9 @@
   #slots{position:absolute;right:16px;bottom:86px;text-align:right;font-size:11px;color:var(--dim);letter-spacing:1px;line-height:1.8}
   #slots b{color:#fff}
   #slots .on{color:var(--acc)}
-  #obj{position:absolute;top:14px;right:16px;text-align:right;color:var(--dim);font-size:12px;letter-spacing:1px;line-height:1.7;background:rgba(5,8,12,.45);padding:6px 10px;border-radius:4px}
+  #obj{position:absolute;top:14px;left:16px;text-align:left;color:var(--dim);font-size:12px;letter-spacing:1px;line-height:1.7;background:rgba(5,8,12,.45);padding:6px 10px;border-radius:4px}
   #obj b{color:#fff}
-  #msgs{position:absolute;top:14px;left:16px;width:330px}
+  #msgs{position:absolute;top:64px;left:16px;width:330px}
   .msg{color:var(--txt);background:rgba(8,12,18,.8);border-left:3px solid var(--blue);padding:4px 9px;margin-bottom:4px;font-size:12px;border-radius:2px;animation:fadeout 4s forwards}
   @keyframes fadeout{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
   #prompt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);background:rgba(8,12,18,.88);border:1px solid var(--line);padding:7px 15px;font-size:13px;display:none;letter-spacing:.5px;white-space:nowrap;border-radius:4px}
@@ -140,6 +140,7 @@
   <div class="screen" id="scr-pause" style="background:rgba(3,4,7,.85)">
     <h1 style="font-size:30px">PAUSE</h1>
     <div class="sub">KLICKEN ODER ESC ZUM FORTSETZEN</div>
+    <button class="btn" id="abortbtn" style="border-color:#e0483e;color:#e0483e">MISSION ABBRECHEN</button>
   </div>
 </div>
 
@@ -148,125 +149,172 @@
 const MAPS=[
 {name:"Vorstadthaus",diff:"easy",tex:0,rows:[
 "################################",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,P,,,,,,,,,,,,,,,,,,,,,X,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,#####,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,#####,,,,T,,,,,,,,,T,,,,u,,,,#",
+"#,#####,,P,,,,,,,,,,,,,,,,,,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
 "#,,,,,,,#########D#########,,,,#",
 "#,,,,,,,#........#........#,,,,#",
-"#,,,,,,,#..e.....#....h...#,,,,#",
+"#,,,,,,,#..b.....#..s..e..#,,,,#",
 "#,,,,,,,#........d........D,,,,#",
+"#,,,,,,,#..t.....#........#,,,,#",
+"#,,,,,,,#....e...#...h....#,,,,#",
+"#,,,,,,,####D#####D########,,,,#",
 "#,,,,,,,#........#........#,,,,#",
-"#,,,,,,,#........#...e....#,,,,#",
-"#,,,,,,,####d#####D########,,,,#",
-"#,,,,,,,#........#........#,,,,#",
-"#,,,,,,,#...h....#........#,,,,#",
-"#,,,,,,,#........d....e...#,,,,#",
-"#,,,,,,,#........#........#,,,,#",
-"#,,,,,,,##########D########,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]},
-{name:"Lagerhaus",diff:"easy",tex:2,rows:[
-"################################",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,P,,,,,,,,,,,,,,,,,,,,,X,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,T,,,,#..s..h..#..b.....#,,,,#",
+"#,,,,,,,#........#....e...#,,,,#",
+"#,,,,,,,#..k.....d........#,,,,#",
+"#,,,,,,,#........#...t....#,,,,#",
 "#,,,,,,,#########D#########,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#..##..##..##..e..#,,,,#",
-"#,,,,,,,#..##..##..##.....#,,,,#",
-"#,,,,,,,D.................#,,,,#",
-"#,,,,,,,#.....h...........D,,,,#",
-"#,,,,,,,####D#####d########,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#..##..##..##..e..#,,,,#",
-"#,,,,,,,#..##..##..##.....#,,,,#",
-"#,,,,,,,#......e....h.....#,,,,#",
-"#,,,,,,,##########D########,,,,#",
+"#,,,,,,u,,,,,,,,,,,,,,,,,,,,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]},
-{name:"Trafik",diff:"easy",tex:0,rows:[
+"#,,c,,,,,,,,,,,,X,,,,,,,T,,,,,,#",
+"################################"
+]},
+{name:"Tankstelle",diff:"easy",tex:3,rows:[
 "################################",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,P,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,T,,,,c,,,,,,,,a,,,,,,,,T,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,########D##########,,,,#",
+"#,,,,,,,tt,,,,,,,tt,,,,,,,,,,,,#",
+"#,,,,,,,tt,,,,,,,tt,,,,,,,,,,,,#",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,,,,,,##########D########,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..k..k..k..k.....#,,,,#",
+"#,,,,,,,#..................D,,,#",
+"#,,,,,,,#..k..k..e..k.....#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..h...t...h......#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#......e..........#,,,,#",
+"#,,,,,,,#..t.....e........#,,,,#",
+"#,,,,,,,,########D#########,,,,#",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,P,,,,,,,,,,,,,,,,,,,,X,,,,,,#",
+"################################"
+]},
+{name:"Apartment",diff:"med",tex:0,rows:[
+"################################",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,P,,,,,,,,,,,,,,,,,,,,X,,,,,,#",
+"#,,,,,,,########D#########,,,,,#",
+"#,,,,,,,#....#.....#.....#,,,,,#",
+"#,,,,,,,#.b..#..s..#..k..#,,,,,#",
+"#,,,,,,,#....d.....d.....#,,,,,#",
+"#,,,,,,,#.e..#..t..#..e..#,,,,,#",
+"#,,,,,,,####D#######D######,,,,#",
 "#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#..e......##......#,,,,#",
-"#,,,,,,,#.........##..h...#,,,,#",
+"#,,,,,,,#..s...t....b....#,,,,,#",
+"#,,,,,,,#....##....##....#,,,,,#",
+"#,,,,,,,#.e..##.h..##..h.#,,,,,#",
+"#,,,,,,,####D#############,,,,,#",
 "#,,,,,,,#.................#,,,,#",
-"#,,,,,,,####D#####d########,,,,#",
+"#,,,,,,,#..b...k....t....#,,,,,#",
 "#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#....##.....e.....#,,,,#",
-"#,,,,,,,#....##...........D,,,,#",
-"#,,,,,,,#..h........e.....#,,,,#",
+"#,,,,,,,#..e...s....h....#,,,,,#",
+"#,,,,,,,#.................#,,,,#",
+"#,,,,,,,########D#########,,,,,#",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"################################"
+]},
+{name:"Juwelier",diff:"med",tex:2,rows:[
+"################################",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,P,,,,,,,,,,,,,,,,,,,,X,,,,,,#",
 "#,,,,,,,#########D########,,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..t...t...t......#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..k...e...k......D,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..t...t...t......#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#####D######d#######,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..h...k...h......#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..t...e...t......#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#......e..........#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,########D#########,,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,X,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]},
+"################################"
+]},
 {name:"Bankfiliale",diff:"med",tex:3,rows:[
 "################################",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,P,,,,,,,,,,,,,,,,,,,,,X,,,,,#",
+"#,,P,,,,c,,,,,,,,,,,,,,,,X,,,,,#",
+"#,,,,,,,#########D#########,,,,#",
+"#,,,,,,,#.....t..t..t......#,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..e....e....e....#,,,,#",
+"#,,,,,,,#####D####d########,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..k.....h.....k..#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,#..t.....e.....t..#,,,,#",
+"#,,,,,,,#..................#,,,#",
+"#,,,,,,,####D#####D########,,,,#",
+"#,,,,,,,#....#.....#......#,,,,#",
+"#,,,,,,,#.b..#..s..#..k...#,,,,#",
+"#,,,,,,,#..h.d..e..d..h...#,,,,#",
+"#,,,,,,,#....#.....#......#,,,,#",
+"#,,,,,,,####D#######D#######,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,########D#########,,,,,#",
-"#,,,,,,,#................#,,,,,#",
-"#,,,,,,,#..####.....####..#,,,,#",
-"#,,,,,,,#..#...e..h...#...#,,,,#",
-"#,,,,,,,D..####.....##.#..D,,,,#",
-"#,,,,,,,#...........##....#,,,,#",
-"#,,,,,,,#####d######D#####,,,,,#",
-"#,,,,,,,#................#,,,,,#",
-"#,,,,,,,#..h....e....e...#,,,,,#",
-"#,,,,,,,#................#,,,,,#",
-"#,,,,,,,#########D########,,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"################################"
+]},
+{name:"Villa",diff:"hard",tex:0,rows:[
+"################################",
+"#,,T,,,,,u,,,,,,T,,,,,u,,,,T,,,#",
+"#,,P,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,,,,,,,,,,########D########,,#",
+"#,,,,,,,,,,,#....#....#....#,,,#",
+"#,,,,T,,,,,,#.b..#.s..#.k..#,,,#",
+"#,,,,,,,,,,,#....d....d....D,,,#",
+"#,,u,,,,,,,,#.t..#.h..#.e..#,,,#",
+"#,,,,,,,,,,,####D########D##,,,#",
+"#,,,,,,,,,,,#...............#,,#",
+"#,,,,,,,,,,,#..s...t..e.b..#,,,#",
+"#,,,,T,,,,,,#...............#,,#",
+"#,,,,,,,,,,,#..e....##..e..#,,,#",
+"#,,,,,,,,,,,#..e....##..h..#,,,#",
+"#,,,,,,,,,,,#..h...e........#,,#",
+"#,,,,,,,,,,,########D#########,#",
+"#,,T,,,,,,,,,,,,,,,,,,,,,u,,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]},
-{name:"U-Bahn-Station",diff:"med",tex:3,rows:[
+"#,,u,,,,,,,,,,,,,,,,,,,,,T,,,,,#",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,X,,,#",
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"################################"
+]},
+{name:"Lagerhaus",diff:"hard",tex:2,rows:[
 "################################",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
 "#,,P,,,,,,,,,,,,,,,,,,,,,X,,,,,#",
 "#,,,,,,,########D#########,,,,,#",
-"#,,,,,,,#................#,,,,,#",
-"#,,,,,,,#..e.......e.....#,,,,,#",
-"#,,,,,,,#####d######D#####,,,,,#",
-"#,,,,,,,#................#,,,,,#",
-"#,,,,,,,#...h....##...h..D,,,,#",
-"#,,,,,,,#........##......#,,,,,#",
-"#,,,,,,,D....e...##..e...#,,,,,#",
-"#,,,,,,,#........##......#,,,,,#",
-"#,,,,,,,#########D########,,,,,#",
-"#,,,,,,,#................#,,,,,#",
-"#,,,,,,,#..h.....e....e..#,,,,,#",
-"#,,,,,,,#................#,,,,,#",
-"#,,,,,,,########D#########,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]},
-{name:"Villa",diff:"med",tex:0,rows:[
-"################################",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,P,,,,,,,,,,,,,,,,,,,,,X,,,,,#",
-"#,,,,,,,########D#########,,,,,#",
-"#,,,,,,,#....#.....#.....#,,,,,#",
+"#,,,,,,,#....#.....#......#,,,,#",
+"#,,,,,,,#.k..#..k...#..k..#,,,,#",
+"#,,,,,,,#....d.....d......D,,,,#",
 "#,,,,,,,#.e..#..h...#..e..#,,,,#",
-"#,,,,,,,#....d.....d.....D,,,,#",
-"#,,,,,,,#....#.....#.....#,,,,,#",
-"#,,,,,,,####D#######D######,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#..e......h......#,,,,#",
-"#,,,,,,,#....##....##....#,,,,#",
-"#,,,,,,,#....##..e.##....D,,,,#",
-"#,,,,,,,####D#############,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#..h...e....e....#,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,########D#########,,,,,#",
+"#,,,,,,,####D#######D########,,#",
+"#,,,,,,,#...................#,,#",
+"#,,,,,,,#..k......h........#,,,#",
+"#,,,,,,,#....##....##......#,,,#",
+"#,,,,,,,#.k..##.e..##..k...#,,,#",
+"#,,,,,,,####D################,,#",
+"#,,,,,,,#...................#,,#",
+"#,,,,,,,#..h...e....e......#,,,#",
+"#,,,,,,,#...................#,,#",
+"#,,,,,,,########D###########,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]},
+"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"#,,c,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+"################################"
+]},
 {name:"Hochhaus-Etage",diff:"hard",tex:3,rows:[
 "################################",
 "#,,,,,,,##################,,,,,#",
@@ -275,12 +323,12 @@ const MAPS=[
 "#,,,,,,,#..e...##....e...#,,,,,#",
 "#,,,,,,,####D########D#####,,,,#",
 "#,,,,,,,#................#,,,,,#",
-"#,,,,,,,#..h...e....h....D,,,,#",
+"#,,,,,,,#..h...e....h....D,,,,,#",
 "#,,,,,,,#.....##.e.......#,,,,,#",
 "#,,,,,,,####D#####d########,,,,#",
 "#,,,,,,,#................#,,,,,#",
 "#,,,,,,,#..e..##....e....#,,,,,#",
-"#,,,,,,,#.....##.........D,,,,#",
+"#,,,,,,,#.....##.........D,,,,,#",
 "#,,,,,,,#########D########,,,,,#",
 "#,,,,,,,#................#,,,,,#",
 "#,,,,,,,#..h....e....h...#,,,,,#",
@@ -289,29 +337,8 @@ const MAPS=[
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
 "#,,X,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
 "#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]},
-{name:"Drogenlabor",diff:"hard",tex:2,rows:[
-"################################",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,P,,,,,,,,,,,,,,,,,,,,,X,,,,,#",
-"#,,,,,,,########D#########,,,,,#",
-"#,,,,,,,#..##....h...##..#,,,,#",
-"#,,,,,,,#..##..e.....##..D,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,####D####d########,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#..e...##....e...#,,,,#",
-"#,,,,,,,#......##........#,,,,#",
-"#,,,,,,,####D#####D########,,,,#",
-"#,,,,,,,#.................#,,,,#",
-"#,,,,,,,#..h...e....h....#,,,,#",
-"#,,,,,,,#.....######......D,,,,#",
-"#,,,,,,,#..e..#.....#..e..#,,,,#",
-"#,,,,,,,#..h..#.....#..h..#,,,,#",
-"#,,,,,,,#######D###########,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
-"################################"]}
+"################################"
+]}
 ];
 
 const GW=32,GH=22,RW=480,RH=300,CW=960,CH=600,PLANE=0.66;
@@ -348,6 +375,8 @@ let loadout={primary:"m4a1",secondary:"g17",helmet:"tac",vest:"tac",nvg:true,fla
 try{const s=localStorage.getItem("swat3d_loadout");if(s)loadout=Object.assign(loadout,JSON.parse(s));}catch(e){}
 let progress={};
 try{progress=JSON.parse(localStorage.getItem("swat3d_progress")||"{}");}catch(e){}
+let money=0;
+try{money=parseInt(localStorage.getItem("swat3d_money")||"0")||0;}catch(e){}
 
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 const internal=document.createElement("canvas");internal.width=RW;internal.height=RH;
@@ -363,6 +392,7 @@ let mouseLocked=false;
 
 function saveLoadout(){try{localStorage.setItem("swat3d_loadout",JSON.stringify(loadout));}catch(e){}}
 function saveProgress(){try{localStorage.setItem("swat3d_progress",JSON.stringify(progress));}catch(e){}}
+function saveMoney(){try{localStorage.setItem("swat3d_money",String(money));}catch(e){}}
 function countChar(rows,ch){return rows.join("").split(ch).length-1;}
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d);}
 
@@ -409,7 +439,7 @@ function buildMission(mapIdx){
   const map=MAPS[mapIdx],d=DIFF[map.diff];
   const rows=map.rows.map(r=>(r+"################################").slice(0,GW));
   while(rows.length<GH)rows.push("################################");
-  const solid=[],floorOut=[],doors=[],ents=[];
+  const solid=[],floorOut=[],doors=[],ents=[],props=[];
   let spawn=null,exit=null;
   for(let y=0;y<GH;y++){
     solid[y]=new Uint8Array(GW);floorOut[y]=new Uint8Array(GW);
@@ -422,6 +452,7 @@ function buildMission(mapIdx){
         continue;
       }
       floorOut[y][x]=(rows[y][x-1]===","||rows[y][x+1]===","||rows[y][x-1]===","||rows[y][x+1]===",")?1:0;
+      if("castubkT".includes(c)){solid[y][x]=3;props.push({x:x+0.5,y:y+0.5,kind:c});continue;}
       if(c==="P")spawn={x:x+0.5,y:y+0.5};
       else if(c==="X")exit={x:x+0.5,y:y+0.5};
       else if(c==="e")ents.push({kind:"enemy",x:x+0.5,y:y+0.5});
@@ -432,7 +463,7 @@ function buildMission(mapIdx){
   function solidAt(x,y){
     const tx=Math.floor(x),ty=Math.floor(y);
     if(tx<0||ty<0||tx>=GW||ty>=GH)return true;
-    if(solid[ty][tx]===1)return true;
+    if(solid[ty][tx]===1||solid[ty][tx]===3)return true;
     if(solid[ty][tx]===2){const dr=doorAt(tx,ty);if(dr&&dr.open<0.6)return true;}
     return false;
   }
@@ -468,10 +499,10 @@ function buildMission(mapIdx){
     player:{x:spawn.x,y:spawn.y,a:0,pitch:0,hp:vest.hp+helm.hp,maxhp:vest.hp+helm.hp,
       speed:3.0*vest.speed*helm.speed,flash:loadout.flash,nv:loadout.nvg?false:false,
       slot:"P",wP:{def:wd,ammo:wd.mag,reloadT:0},wS:{def:sd,ammo:sd.mag,reloadT:0},
-      fireT:0,recoil:0,bobT:0,muzzleT:0,shoutCd:0,hurtT:0,nades:2,blind:0},
+      fireT:0,recoil:0,bobT:0,muzzleT:0,shoutCd:0,hurtT:0,nades:2,blind:0,laser:false},
     cur(){return this.player.slot==="P"?this.player.wP:this.player.wS;},
-    bullets:[],nades:[],impacts:[],floats:[],
-    time:0,kills:0,arrests:0,secured:0,exitActive:false,over:false,shakeT:0,
+    bullets:[],nades:[],impacts:[],floats:[],props:props,peek:null,
+    time:0,kills:0,arrests:0,secured:0,earn:0,exitActive:false,over:false,shakeT:0,
     hitmark:0,hitkill:false,channel:null,muzzleT:0,
     doorAt:doorAt,solidAt:solidAt,los:los
   };
@@ -552,6 +583,7 @@ function update(dt){
   });
   p.fireT-=dt;p.shoutCd-=dt;p.recoil=Math.max(0,p.recoil-dt*5);p.hurtT=Math.max(0,p.hurtT-dt);
   p.muzzleT=Math.max(0,p.muzzleT-dt);g.muzzleT=p.muzzleT;
+  if(g.peek){g.peek.t-=dt;if(g.peek.t<=0)g.peek=null;}
   if(p.blind>0)p.blind-=dt*0.55;
   g.hitmark=Math.max(0,g.hitmark-dt);
   g.shakeT=Math.max(0,g.shakeT-dt);
@@ -616,9 +648,9 @@ function shootRay(a,dmg,taser){
           e.hp-=dmg;
           if(!e.surrendered){
             e.lastSeen={x:p.x,y:p.y};e.alertT=6;
-            if(e.hp<=0){e.dead=true;g.kills++;g.hitkill=true;addMsg("Täter ausgeschaltet.","#e0483e");checkObjective();}
+            if(e.hp<=0){e.dead=true;g.kills++;g.earn+=200;g.hitkill=true;addMsg("Täter ausgeschaltet. (+$200)","#e0483e");checkObjective();}
             else{e.state="aim";e.aimT=Math.min(e.aimT||0.3,0.3);}
-          }else if(e.hp<=0){e.dead=true;g.kills++;g.hitkill=true;checkObjective();}
+          }else if(e.hp<=0){e.dead=true;g.kills++;g.earn+=200;g.hitkill=true;checkObjective();}
         }
         g.hitmark=0.18;
         if(!g.hitkill)sfx("hit");
@@ -630,8 +662,11 @@ function shootRay(a,dmg,taser){
       if(h.dead||h.secured)continue;
       if(Math.hypot(h.x-x,h.y-y)<0.35){
         h.dead=true;hit=true;
-        addMsg("GEISEL GETÖTET!","#e0483e");
-        endMission(false,"Du hast eine Geisel getötet!");
+        g.earn-=800;
+        g.floats.push({x:h.x,y:h.y,t:1.6,txt:"-$800",col:"#e0483e"});
+        addMsg("GEISEL GETÖTET! – $800 ABZUG!","#e0483e");
+        if(g.hostages.every(o=>o.dead))endMission(false,"Alle Geiseln getötet!");
+        else checkObjective();
         break;
       }
     }
@@ -670,10 +705,10 @@ function finishChannel(){
   }else if(ch.type==="cuff"){
     const t=ch.target;
     if(ch.isHostage){
-      t.secured=true;game.secured++;
+      t.secured=true;game.secured++;game.earn+=300;
       sfx("cuff");addMsg("Geisel gesichert! ("+game.secured+"/"+game.hostages.length+")","#3ecf6e");
     }else{
-      t.arrested=true;game.arrests++;
+      t.arrested=true;game.arrests++;game.earn+=500;
       sfx("cuff");addMsg("Täter festgenommen! ("+game.arrests+"/"+game.enemies.length+")","#3ecf6e");
     }
     checkObjective();
@@ -690,7 +725,7 @@ function peekDoor(dr){
     const ex=e.x-cx,ey=e.y-cy;
     if(ex*nx+ey*ny>0&&Math.hypot(ex,ey)<6){e.ghostUntil=g.time+3;found++;}
   });
-  dr.peekT=2;dr.peekBad=found>0;
+  dr.peekT=2;dr.peekBad=found>0;g.peek={dr:dr,t:2.8,bad:found>0};
   addMsg(found?("UNTERSUCHUNG: "+found+" PERSON(EN) HINTER DER TÜR!"):("Untersuchung: keine Bewegung hinter der Tür."),found?"#e0483e":"#3ecf6e");
 }
 function doShout(){
@@ -850,7 +885,7 @@ function checkObjective(){
   const g=game;
   if(g.exitActive)return;
   const enemiesDone=g.enemies.every(e=>e.dead||e.arrested);
-  const hostagesDone=g.hostages.every(h=>h.secured);
+  const hostagesDone=g.hostages.every(h=>h.secured||h.dead);
   if(enemiesDone&&hostagesDone){
     g.exitActive=true;
     addMsg("ALLE ZIELE ERFÜLLT – ZUM VAN ZURÜCKKEHREN!","#e8b23a");
@@ -868,9 +903,12 @@ function endMission(win,reason){
   if(win){
     stars=1;
     if(g.kills===0)stars=3;else if(g.kills<=1)stars=2;
+    if(g.hostages.some(h=>h.dead))stars=Math.min(stars,2);
     if(!progress[key]||progress[key].stars<stars)progress[key]={stars:stars,time:g.time};
     saveProgress();
+    g.earn+=[0,300,600,1000][stars];
   }
+  money=Math.max(0,money+g.earn);saveMoney();
   $("endtitle").textContent=win?"EINSATZ ERFOLGREICH":"EINSATZ FEHLGESCHLAGEN";
   $("endtitle").style.color=win?"#3ecf6e":"#e0483e";
   $("endstats").innerHTML=
@@ -878,7 +916,8 @@ function endMission(win,reason){
     'ZEIT: <b>'+g.time.toFixed(1)+'s</b><br>'+
     'FESTNAHMEN: <b>'+g.arrests+'</b> / '+g.enemies.length+'<br>'+
     'AUSGESCHALTET: <b>'+g.kills+'</b><br>'+
-    'GEISELN GESICHERT: <b>'+g.secured+'</b> / '+g.hostages.length+
+    'GEISELN GESICHERT: <b>'+g.secured+'</b> / '+g.hostages.length+'<br>'+
+    'VERDIENST: <b style="color:'+(g.earn>=0?"#3ecf6e":"#e0483e")+'">$'+g.earn+'</b> &nbsp; KONTO: <b style="color:#e8b23a">$'+money+'</b>'+
     (win?('<br>BEWERTUNG: <b style="color:#e8b23a">'+"★".repeat(stars)+"☆".repeat(3-stars)+'</b>'):"");
   show("scr-end");state="end";
 }
@@ -1069,8 +1108,71 @@ const SPR={
   impact:spriteCanvas(16,16,g=>{
     g.fillStyle="#c9b48a";g.beginPath();g.arc(8,8,2.5,0,6.28);g.fill();
     g.fillStyle="rgba(0,0,0,0.5)";g.beginPath();g.arc(8,9,3.5,0,6.28);g.fill();
+  }),
+  police:spriteCanvas(160,96,g=>{
+    g.fillStyle="rgba(0,0,0,0.4)";g.beginPath();g.ellipse(80,88,74,7,0,0,6.28);g.fill();
+    g.fillStyle="#0e2c4e";g.fillRect(10,36,140,38);
+    g.fillStyle="#123a66";g.fillRect(10,36,140,8);
+    g.fillStyle="#dde5ee";g.fillRect(52,44,58,26);
+    g.fillStyle="#0d1b2c";g.fillRect(22,44,24,16);g.fillRect(116,44,24,16);
+    g.fillStyle="#e8e8e8";g.font="bold 11px Arial";g.textAlign="center";g.fillText("POLIZEI",81,82);
+    g.fillStyle="#e33";g.fillRect(56,28,18,8);g.fillStyle="#39f";g.fillRect(88,28,18,8);
+    g.fillStyle="#0a0d12";g.fillRect(24,72,22,12);g.fillRect(114,72,22,12);
+    g.fillStyle="#39424e";g.beginPath();g.arc(35,84,9,0,6.28);g.fill();g.beginPath();g.arc(125,84,9,0,6.28);g.fill();
+  }),
+  amb:spriteCanvas(160,104,g=>{
+    g.fillStyle="rgba(0,0,0,0.4)";g.beginPath();g.ellipse(80,96,74,7,0,0,6.28);g.fill();
+    g.fillStyle="#e8ecef";g.fillRect(10,32,140,48);
+    g.fillStyle="#d33";g.fillRect(10,58,140,7);
+    g.fillStyle="#0d1b2c";g.fillRect(20,42,26,18);g.fillRect(114,42,26,18);
+    g.fillStyle="#d33";g.fillRect(74,40,14,26);g.fillRect(64,46,34,12);
+    g.fillStyle="#39f";g.fillRect(70,24,22,7);
+    g.fillStyle="#e8e8e8";g.font="bold 10px Arial";g.textAlign="center";g.fillText("RETTUNG",80,88);
+    g.fillStyle="#0a0d12";g.fillRect(24,78,22,12);g.fillRect(114,78,22,12);
+    g.fillStyle="#39424e";g.beginPath();g.arc(35,90,9,0,6.28);g.fill();g.beginPath();g.arc(125,90,9,0,6.28);g.fill();
+  }),
+  tree:spriteCanvas(96,160,g=>{
+    g.fillStyle="rgba(0,0,0,0.35)";g.beginPath();g.ellipse(48,152,26,6,0,0,6.28);g.fill();
+    g.fillStyle="#4a3826";g.fillRect(42,96,12,56);
+    g.fillStyle="#1e3d22";g.beginPath();g.arc(48,62,40,0,6.28);g.fill();
+    g.fillStyle="#264d2a";g.beginPath();g.arc(34,50,24,0,6.28);g.fill();g.beginPath();g.arc(64,54,22,0,6.28);g.fill();
+    g.fillStyle="#315c33";g.beginPath();g.arc(44,40,18,0,6.28);g.fill();
+  }),
+  bush:spriteCanvas(80,48,g=>{
+    g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(40,42,30,5,0,0,6.28);g.fill();
+    g.fillStyle="#23461f";g.beginPath();g.arc(26,30,16,0,6.28);g.fill();g.beginPath();g.arc(52,28,18,0,6.28);g.fill();
+    g.fillStyle="#2e5a28";g.beginPath();g.arc(40,20,14,0,6.28);g.fill();
+  }),
+  bed:spriteCanvas(144,70,g=>{
+    g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(72,64,62,5,0,0,6.28);g.fill();
+    g.fillStyle="#5a4632";g.fillRect(8,22,128,36);
+    g.fillStyle="#cdd4dc";g.fillRect(12,26,120,18);
+    g.fillStyle="#7d94ad";g.fillRect(12,40,120,12);
+    g.fillStyle="#eef2f6";g.fillRect(16,28,26,12);
+    g.fillStyle="#3f4c5c";g.fillRect(8,54,12,10);g.fillRect(124,54,12,10);
+  }),
+  sofa:spriteCanvas(136,64,g=>{
+    g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(68,58,58,5,0,0,6.28);g.fill();
+    g.fillStyle="#5c4a3a";g.fillRect(10,14,116,38);
+    g.fillStyle="#6e5945";g.fillRect(16,32,104,20);
+    g.fillStyle="#52412f";g.fillRect(10,14,12,38);g.fillRect(114,14,12,38);
+    g.fillStyle="#433526";g.fillRect(16,50,104,6);
+  }),
+  table:spriteCanvas(110,56,g=>{
+    g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(55,50,44,4,0,0,6.28);g.fill();
+    g.fillStyle="#6b5136";g.fillRect(8,20,94,10);
+    g.fillStyle="#553f2a";g.fillRect(14,30,8,20);g.fillRect(88,30,8,20);
+  }),
+  shelf:spriteCanvas(80,130,g=>{
+    g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(40,124,30,5,0,0,6.28);g.fill();
+    g.fillStyle="#4a3a28";g.fillRect(10,10,60,110);
+    g.fillStyle="#33291b";g.fillRect(14,30,52,5);g.fillRect(14,60,52,5);g.fillRect(14,90,52,5);
+    g.fillStyle="#7a6a4a";g.fillRect(18,14,14,14);g.fillRect(40,16,18,12);
+    g.fillStyle="#5f7a8a";g.fillRect(20,44,16,14);g.fillRect(44,70,14,18);
+    g.fillStyle="#8a6a5a";g.fillRect(18,98,20,10);
   })
 };
+const PROPCFG={c:["police",1.7,0.95],a:["amb",1.7,1.05],T:["tree",1.1,2.2],u:["bush",0.9,0.5],b:["bed",1.6,0.65],s:["sofa",1.5,0.7],t:["table",1.3,0.55],k:["shelf",1.1,1.4]};
 
 function render(){
   const g=game,p=g.player;
@@ -1198,6 +1300,7 @@ function render(){
   });
   g.nades.forEach(n=>sprites.push({x:n.x,y:n.y,img:SPR.nade,sw:0.12,sh:0.16,a:1}));
   g.impacts.forEach(m=>sprites.push({x:m.x,y:m.y,img:SPR.impact,sw:0.14,sh:0.14,a:Math.min(1,m.t*4)}));
+  g.props.forEach(pr=>{const pc=PROPCFG[pr.kind];sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1});});
   sprites.push({x:g.exit.x,y:g.exit.y,img:SPR.van,sw:1.7,sh:1.25,a:1,pulse:g.exitActive});
 
   const invDet=1/(plX*dirY-dirX*plY);
@@ -1263,6 +1366,7 @@ function render(){
   ctx.drawImage(internal,0,0,CW,CH);
   drawMinimap();
   drawViewmodel();
+  if(g.peek)renderPeekCam(g.peek);
   if(p.blind>0){ctx.fillStyle="rgba(255,255,255,"+Math.min(1,p.blind)+")";ctx.fillRect(0,0,CW,CH);}
   if(nv){
     ctx.fillStyle="rgba(90,255,150,0.16)";ctx.fillRect(0,0,CW,CH);
@@ -1302,6 +1406,72 @@ function render(){
       });
     }
   }
+  ctx.restore();
+}
+function renderPeekCam(peek){
+  const g=game,dr=peek.dr;
+  const cx=dr.tx+0.5,cy=dr.ty+0.5;
+  const p=g.player;
+  let dx=cx-p.x,dy=cy-p.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+  const camX=cx+dx*0.62,camY=cy+dy*0.62;
+  const ang=Math.atan2(dy,dx);
+  const PW=250,PH=150,ox=CW-PW-16,oy=54;
+  ctx.save();
+  ctx.beginPath();ctx.rect(ox,oy,PW,PH);ctx.clip();
+  ctx.fillStyle="#010302";ctx.fillRect(ox,oy,PW,PH);
+  const horizonY=oy+PH*0.42;
+  ctx.fillStyle="#04170d";ctx.fillRect(ox,horizonY,PW,PH-(horizonY-oy));
+  for(let i=0;i<PW;i++){
+    const ra=ang+(i/PW-0.5)*1.25;
+    const rx=Math.cos(ra),ry=Math.sin(ra);
+    let t=0.1,hit=7;
+    while(t<7){
+      const wx=camX+rx*t,wy=camY+ry*t;
+      const tx=wx|0,ty=wy|0;
+      if(tx<0||ty<0||tx>=GW||ty>=GH){hit=t;break;}
+      const cell=g.solid[ty][tx];
+      if(cell===1){hit=t;break;}
+      if(cell===2){const d2=g.doorAt(tx,ty);if(d2&&d2!==dr&&d2.open<0.5){hit=t;break;}}
+      t+=0.06;
+    }
+    const hh=Math.min(PH*0.9,PH*1.35/hit);
+    const v=Math.max(16,135-hit*26);
+    ctx.fillStyle="rgb("+(v*0.45|0)+","+(v|0)+","+(v*0.62|0)+")";
+    ctx.fillRect(ox+i,horizonY+PH*0.48-hh,1,hh);
+  }
+  g.enemies.forEach(e=>{
+    if(e.dead||e.arrested)return;
+    const ex=e.x-camX,ey=e.y-camY;
+    const dist=Math.hypot(ex,ey);
+    if(dist<0.3||dist>7)return;
+    let ad=Math.atan2(ey,ex)-ang;
+    while(ad>Math.PI)ad-=2*Math.PI;while(ad<-Math.PI)ad+=2*Math.PI;
+    if(Math.abs(ad)>0.62)return;
+    let blocked=false;
+    const steps=Math.ceil(dist*3);
+    for(let i2=1;i2<steps;i2++){
+      const bx=camX+ex*i2/steps,by=camY+ey*i2/steps;
+      if(g.solid[by|0][bx|0]===1){blocked=true;break;}
+    }
+    if(blocked)return;
+    const sx=ox+PW*(0.5+ad/1.25);
+    const ph=PH*1.2/dist;
+    const bw=Math.max(4,ph*0.3);
+    ctx.fillStyle=e.surrendered?"rgba(90,200,120,0.85)":"rgba(220,40,40,0.9)";
+    ctx.fillRect(sx-bw/2,horizonY+PH*0.48-ph*0.9,bw,ph*0.62);
+    ctx.fillRect(sx-bw*0.28,horizonY+PH*0.48-ph*1.02,bw*0.56,ph*0.16);
+  });
+  ctx.fillStyle="rgba(60,255,140,0.10)";ctx.fillRect(ox,oy,PW,PH);
+  ctx.fillStyle="rgba(0,0,0,0.18)";
+  for(let y=oy;y<oy+PH;y+=3)ctx.fillRect(ox,y,PW,1);
+  ctx.strokeStyle=peek.bad?"rgba(255,60,50,0.95)":"rgba(70,255,140,0.8)";
+  ctx.lineWidth=2;ctx.strokeRect(ox+1,oy+1,PW-2,PH-2);
+  ctx.fillStyle="rgba(160,255,190,0.9)";
+  ctx.font="bold 10px Consolas,monospace";ctx.textAlign="left";
+  ctx.fillText("UNTERSUCHUNGSKAMERA",ox+8,oy+14);
+  if(peek.bad){ctx.fillStyle="rgba(255,70,50,0.95)";ctx.fillText("BEWEGUNG ERKANNT!",ox+8,oy+PH-8);}
+  ctx.fillStyle="rgba(255,60,60,"+(0.4+0.4*Math.sin(performance.now()/200))+")";
+  ctx.beginPath();ctx.arc(ox+PW-12,oy+12,4,0,6.28);ctx.fill();
   ctx.restore();
 }
 function drawMinimap(){
@@ -1382,6 +1552,15 @@ function drawViewmodel(){
     ctx.fillStyle=grd;
     ctx.beginPath();ctx.arc(mx,my,60,0,6.28);ctx.fill();
   }
+  if(p.laser){
+    const gx=CW/2+34,gy=CH-150;
+    const lg=ctx.createLinearGradient(gx,gy,CW/2,CH/2);
+    lg.addColorStop(0,"rgba(255,50,40,0)");lg.addColorStop(1,"rgba(255,50,40,0.5)");
+    ctx.strokeStyle=lg;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(CW/2,CH/2);ctx.stroke();
+    ctx.fillStyle="rgba(255,60,50,0.28)";ctx.beginPath();ctx.arc(CW/2,CH/2,6,0,6.28);ctx.fill();
+    ctx.fillStyle="rgba(255,70,55,0.95)";ctx.beginPath();ctx.arc(CW/2,CH/2,2.2,0,6.28);ctx.fill();
+  }
 }
 
 const mouse={down:false,rdown:false};
@@ -1393,7 +1572,7 @@ function updateHud(){
   $("hpin").style.background=hpr<0.3?"#e0483e":(hpr<0.6?"#e8b23a":"#3ecf6e");
   $("wname").textContent=w.def.name;
   $("ammonum").textContent=w.reloadT>0?"NACHLADEN\u2026":(w.ammo+" / "+w.def.mag);
-  $("nades").innerHTML="FLASHBANG \u00d7"+p.nades+" &nbsp; <span style=\"color:"+(p.flash?"#e8b23a":"#4a5568")+"\">\u25cf</span>"+(loadout.nvg?" <span style=\"color:"+(p.nv?"#3ecf6e":"#4a5568")+"\">\u25c6</span>":"");
+  $("nades").innerHTML="FLASHBANG \u00d7"+p.nades+" &nbsp; <span style=\"color:"+(p.flash?"#e8b23a":"#4a5568")+"\">\u25cf</span>"+(loadout.nvg?" <span style=\"color:"+(p.nv?"#3ecf6e":"#4a5568")+"\"\u25c6</span>":"")+(p.laser?' <span style="color:#ff5040">\u25b2</span>':' <span style="color:#4a5568">\u25b2</span>');
   $("slots").innerHTML=
     '<span class="'+(p.slot==="P"?"on":"")+'">[1] '+p.wP.def.name+'</span><br>'+
     '<span class="'+(p.slot==="S"?"on":"")+'">[2] '+p.wS.def.name+'</span>';
@@ -1426,6 +1605,10 @@ function updateHud(){
 
 function buildMenu(){
   const ml=$("mlist");ml.innerHTML="";
+  const mb=document.createElement("div");
+  mb.style.cssText="color:#e8b23a;font-weight:700;letter-spacing:1px;margin-bottom:8px;font-size:13px";
+  mb.textContent="KONTO: $"+money;
+  ml.appendChild(mb);
   MAPS.forEach((m,i)=>{
     const d=DIFF[m.diff];
     const st=(progress["m"+i]||{}).stars||0;
@@ -1494,6 +1677,7 @@ document.addEventListener("keydown",e=>{
     const p=game.player;
     if(k==="t")doShout();
     else if(k==="f"){p.flash=!p.flash;addMsg(p.flash?"Taschenlampe AN":"Taschenlampe AUS","#7d8aa0");}
+    else if(k==="y"){p.laser=!p.laser;addMsg(p.laser?"Laser-VISIER AN":"Laser aus","#ff5040");}
     else if(k==="n"){
       if(loadout.nvg){p.nv=!p.nv;addMsg(p.nv?"NACHTSICHT AKTIV":"Nachtsicht aus","#3ecf6e");}
       else addMsg("Kein Nachtsichtger\u00e4t ausger\u00fcstet!","#e0483e");
@@ -1520,7 +1704,7 @@ document.addEventListener("mousemove",e=>{
   if(!mouseLocked||state!=="play"||!game)return;
   const p=game.player;
   p.a+=e.movementX*0.0022;
-  p.pitch=Math.max(-60,Math.min(60,p.pitch+e.movementY*0.6));
+  p.pitch=Math.max(-60,Math.min(60,p.pitch-e.movementY*0.6));
 });
 document.addEventListener("mousedown",e=>{
   if(state!=="play"||!game)return;
@@ -1546,6 +1730,12 @@ document.addEventListener("pointerlockchange",()=>{
 });
 $("breachbtn").addEventListener("click",()=>beginCountdown());
 $("endbtn").addEventListener("click",()=>{
+  game=null;$("hud").classList.remove("show");
+  buildMenu();show("scr-menu");state="menu";
+});
+$("abortbtn").addEventListener("click",e=>{
+  e.stopPropagation();
+  if(document.pointerLockElement)document.exitPointerLock();
   game=null;$("hud").classList.remove("show");
   buildMenu();show("scr-menu");state="menu";
 });

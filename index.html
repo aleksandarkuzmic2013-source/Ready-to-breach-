@@ -462,13 +462,7 @@ function buildMission(mapIdx){
       }
       const oc=",rwRLca";
       floorOut[y][x]=(oc.includes(rows[y][x-1])||oc.includes(rows[y][x+1]))?1:0;
-      if("castubkTFVpC".includes(c)){
-        solid[y][x]=3;
-        let rt=0;
-        if((y>0&&solid[y-1][x]===1)||(y<GH-1&&solid[y+1][x]===1))rt=Math.PI/2;
-        props.push({x:x+0.5,y:y+0.5,kind:c,rot:rt});
-        continue;
-      }
+      if("castubkTFVpC".includes(c)){solid[y][x]=3;props.push({x:x+0.5,y:y+0.5,kind:c});continue;}
       if(c==="r"){floorOut[y][x]=2;continue;}
       if(c==="R"){floorOut[y][x]=4;continue;}
       if(c==="w"){floorOut[y][x]=3;continue;}
@@ -491,6 +485,7 @@ function buildMission(mapIdx){
     }
   }
   if(exit){const ex=exit.x|0,ey=exit.y|0;exit.rot=((ey>0&&solid[ey-1][ex]===1)||(ey<GH-1&&solid[ey+1][ex]===1))?Math.PI/2:0;}
+  props.forEach(pr=>{const px=pr.x|0,py=pr.y|0;pr.rot=((py>0&&solid[py-1][px]===1)||(py<GH-1&&solid[py+1][px]===1))?Math.PI/2:0;});
   function doorAt(tx,ty){return doors.find(dr=>dr.tx===tx&&dr.ty===ty);}
   function solidAt(x,y){
     const tx=Math.floor(x),ty=Math.floor(y);

@@ -612,6 +612,7 @@ function update(dt){
     const ca=Math.cos(p.a),sa=Math.sin(p.a);
     moveCircle(p,(ca*fwd-sa*str)*sp*dt,(sa*fwd+ca*str)*sp*dt,0.22);
     p.bobT+=dt*8*(mouse.rdown?0.5:1);
+    p.adsT=Math.max(0,Math.min(1,(p.adsT||0)+((mouse.rdown?1:-1)*dt*7)));
   }
   g.doors.forEach(dr=>{
     if(!dr.locked&&!dr.broken&&dr.open<1&&Math.hypot(p.x-(dr.tx+0.5),p.y-(dr.ty+0.5))<0.85)dr.target=1;
@@ -635,7 +636,7 @@ function update(dt){
       if(p.nades>0){throwNade();p.fireT=0.9;}
       else{p.slot="P";addMsg("Keine Flashbangs mehr \u2013 zur\u00fcck zur Waffe","#7d8aa0");}
     }
-  }else if(mouse.down&&!mouse.rdown&&w.reloadT<=0&&p.fireT<=0){
+  }else if(mouse.down&&w.reloadT<=0&&p.fireT<=0){
     if(w.ammo<=0){w.reloadT=w.def.reload;}
     else{
       p.fireT=60/w.def.rpm;
@@ -1835,16 +1836,27 @@ function drawGunShape(v){
     c.fillStyle="#171b22";c.fillRect(-24,-68,36,3);
     c.fillStyle="#2e3540";c.fillRect(-22,-78,32,6);
     c.fillStyle="#0d1116";c.fillRect(-10,-86,12,9);
+    c.fillStyle="#1a2a38";c.fillRect(-9,-92,10,6);
+    c.fillStyle="rgba(122,200,255,0.5)";c.fillRect(-8,-91,4,2);
     c.fillStyle="#ff5040";c.fillRect(-6,-82,3,3);
     c.fillStyle="#2b323c";
     for(let i=0;i<5;i++)c.fillRect(-22+i*7,-64,4,2);
+    for(let i=0;i<6;i++)c.fillRect(6+i*4,-67,2,4);
     metal(-20,-56,22,14,"#20252e");
     c.fillStyle="#171b22";c.fillRect(-14,-44,9,16);
     c.fillStyle="#0f1319";c.fillRect(-13,-30,7,4);
+    c.save();c.translate(-9,-28);c.rotate(-0.2);
+    c.fillStyle="#1a1f27";c.fillRect(-4.5,0,9,15);
+    c.fillStyle="rgba(255,255,255,0.08)";c.fillRect(-4.5,0,3,15);
+    c.fillStyle="#0d1116";c.fillRect(-5,14,10,3);
+    c.restore();
     metal(4,-70,26,10,"#232830");
     c.fillStyle="#2e3540";c.fillRect(10,-80,4,12);
     c.fillStyle="#14171d";c.fillRect(30,-68,14,5);
     c.fillStyle="#0d1116";c.fillRect(42,-67,7,3);
+    c.fillStyle="#23282f";c.fillRect(44,-70,4,8);
+    c.fillStyle="#31383f";c.fillRect(45,-71,2,2);
+    c.fillStyle="#22272f";c.fillRect(-30,-58,4,6);
     metal(8,-58,8,12,"#262c36");
     c.fillStyle="#0d1116";c.fillRect(9,-47,6,4);
     c.fillStyle="#2b323c";c.fillRect(-2,-52,8,15);
@@ -1927,14 +1939,17 @@ function drawViewmodel(){
     ctx.restore();
     return;
   }
+  const ads=p.adsT||0;
   ctx.save();
-  ctx.translate(CW/2+bob*0.5+rec*8,CH+34+rec*30+rl+bob*0.3);
-  ctx.rotate(rec*0.05);
-  ctx.scale(1.9,1.9);
+  ctx.translate(CW*0.62+(CW/2-9-CW*0.62)*ads+bob*0.5*(1-ads)+rec*8*(1-ads*0.7),
+    CH+44+(CH-140-(CH+44))*ads+rec*30*(1-ads*0.7)+rl*(1-ads)+bob*0.3*(1-ads));
+  ctx.rotate(0.06*(1-ads)+rec*0.05*(1-ads*0.6));
+  ctx.scale(-1.9,1.9);
   drawGunShape(w.def.view);
   ctx.restore();
   if(p.muzzleT>0){
-    const mx=CW/2+34,my=CH-150;
+    const mads=p.adsT||0;
+    const mx=CW/2+34-124*mads,my=CH-150-125*mads;
     const grd=ctx.createRadialGradient(mx,my,2,mx,my,60);
     grd.addColorStop(0,"rgba(255,240,190,0.95)");
     grd.addColorStop(0.4,"rgba(255,180,80,0.55)");
@@ -1943,7 +1958,8 @@ function drawViewmodel(){
     ctx.beginPath();ctx.arc(mx,my,60,0,6.28);ctx.fill();
   }
   if(p.laser){
-    const gx=CW/2+34,gy=CH-150;
+    const gads=p.adsT||0;
+    const gx=CW/2+34-124*gads,gy=CH-150-125*gads;
     const lg=ctx.createLinearGradient(gx,gy,CW/2,CH/2);
     lg.addColorStop(0,"rgba(255,50,40,0)");lg.addColorStop(1,"rgba(255,50,40,0.5)");
     ctx.strokeStyle=lg;ctx.lineWidth=1;

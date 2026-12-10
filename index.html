@@ -65,7 +65,7 @@
   #obj .objl{display:flex;justify-content:space-between;gap:14px;font-size:11.5px;color:#e2e9f2;line-height:1.65}
   #obj .objl b{color:#e8c84a}
   #obj .objl.win span,#obj .objl.win b{color:#3ecf6e}
-  #game::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 190px rgba(0,0,0,.6);z-index:11}
+  #game::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 190px rgba(0,0,0,.45);z-index:11}
   #msgs{position:absolute;top:64px;left:16px;width:330px}
   .msg{color:var(--txt);background:rgba(8,12,18,.8);border-left:3px solid var(--blue);padding:4px 9px;margin-bottom:4px;font-size:12px;border-radius:2px;animation:fadeout 4s forwards}
   @keyframes fadeout{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
@@ -166,18 +166,18 @@ const MAPS=[
 "#,,#hb..e...#,wwrRrww,,,######,#",
 "#,,#........#,wwrRrww,,,######,#",
 "#,,####d##..DwwwrRrww,,,######,#",
-"#,,#.e....h.#,wwrRrww,,,,,,,,,,#",
-"#,u#.t.e.s..#,wwrRrww,,,,,,,,,,#",
-"#,,#........#,wwrRrww,,,,,,,,,,#",
-"#,,##########,wwrRrww,,,,,,,,,,#",
+"#,,#.e....h.#,wwrRrww,,,######,#",
+"#,u#.t.e.s..#LwwrRrww,,,######,#",
+"#,,#........#,wwrRrww,,,######,#",
+"#,,##########,wwrRrww,,,######,#",
 "#,,,,,,,,,,,,TwwrRrww,u,######,#",
-"#,T,,,,,,,,,,,wwrRrww,,,######,#",
-"#,,,,,,,,,,,,,wwrRrww,,T######,#",
-"#,,,,,,,,,,,,uwwrRrww,,,######,#",
-"#,,,,,,,,,,,,,LwrRrwwL,,######,#",
-"#,,,,,,,,,,,,,wwrRrww,,,,,,,,,,#",
-"#,T,,,,,,,,,,,wwrRrww,T,,,,,,,,#",
-"#,,,,,,,,,,,,,wwrPXww,,,,,,,,,,#",
+"#,T,,,,,,,,,,LwwrRrww,,,######,#",
+"#,,#########,,wwrRrww,,T######,#",
+"#,,#.....k.#,uwwrRrww,,,######,#",
+"#,,#.b.....D,,LwrRrwwL,,######,#",
+"#,,#.......#,,wwrRrww,,,,,,,,,,#",
+"#,T#########u,wwrRrww,T,,,,,,,,#",
+"#,T,,,,,,,,,,,wwrPXww,,,,,,,,,,#",
 "################################"
 ]},
 {name:"Tankstelle",diff:"easy",tex:3,rows:[
@@ -211,15 +211,15 @@ const MAPS=[
 "#,,,,,,,########D#########,,,,,#",
 "#,,,,,,,#....#.....#.....#,,,,,#",
 "#,,,,,,,#.b..#..s..#..k..#,,,,,#",
-"#,,,,,,,#....d.....d.....#,,,,,#",
-"#,,,,,,,#.e..#..t..#..e..#,,,,,#",
-"#,,,,,,,####D#######D######,,,,#",
-"#,,,,,,,#.................#,,,,#",
+"#,#####,#....d.....d.....#,,,,,#",
+"#,#b..D,#.e..#..t..#..e..#,,,,,#",
+"#,#..t#,####D#######D######,,,,#",
+"#,#####,#.................#,,,,#",
 "#,,,,,,,#..s...t....b....#,,,,,#",
-"#,,,,,,,#....##....##....#,,,,,#",
-"#,,,,,,,#.e..##.h..##..h.#,,,,,#",
-"#,,,,,,,####D#############,,,,,#",
-"#,,,,,,,#........#........#,,,,#",
+"#,,,,,,,#....##....##....#,###,#",
+"#,,,,,,,#.e..##.h..##..h.#,###,#",
+"#,,,,,,,####D#############,###,#",
+"#,,,,,,,#........#........####,#",
 "#,,,,,,,#..b...k.#..t....#,,,,,#",
 "#,,,,,,,#........d........#,,,,#",
 "#,,,,,,,#..e...s.#..h....#,,,,,#",
@@ -520,7 +520,9 @@ function buildMission(mapIdx){
   for(let wy=0;wy<GH;wy++)for(let wx=0;wx<GW;wx++){
     if(solid[wy][wx]!==1)continue;
     const outn=(dx,dy)=>{const nx=wx+dx,ny=wy+dy;return nx>=0&&ny>=0&&nx<GW&&ny<GH&&floorOut[ny][nx]>0;};
-    wtexArr[wy][wx]=(outn(1,0)||outn(-1,0)||outn(0,1)||outn(0,-1))?0:(1+((wx*7+wy*13)%5<2?1:0));
+    const extn=(outn(1,0)||outn(-1,0)||outn(0,1)||outn(0,-1));
+    if(extn){wtexArr[wy][wx]=map.tex===0?(((wx*31+wy*17)%7)<2?(((wx*13+wy*7)%3===0)?5:4):3):0;}
+    else wtexArr[wy][wx]=1+((wx*7+wy*13)%5<2?1:0);
   }
   const helm=HELMETS.find(h=>h.id===loadout.helmet)||HELMETS[1];
   const vest=VESTS.find(v=>v.id===loadout.vest)||VESTS[1];
@@ -1065,7 +1067,26 @@ const TEX_INT2=makeTexCanvas(g=>{
   g.fillStyle="#57493c";g.fillRect(0,52,64,12);
   g.fillStyle="rgba(255,255,255,0.05)";g.fillRect(0,52,64,2);
 });
-const WT=[null,TEX_INT1,TEX_INT2];
+function houseBase(g){
+  g.fillStyle="#87817a";g.fillRect(0,0,64,64);
+  const r=rnd(59);
+  for(let i=0;i<160;i++){const v=r();g.fillStyle="rgba(0,0,0,"+(v*0.05)+")";g.fillRect(r()*64|0,r()*64|0,2,2);}
+  g.fillStyle="rgba(255,255,255,0.06)";g.fillRect(0,0,64,2);
+  g.fillStyle="#6b655e";g.fillRect(0,58,64,6);
+  g.fillStyle="rgba(0,0,0,0.22)";g.fillRect(0,58,64,2);
+}
+function windowFrame(g,lit){
+  g.fillStyle="#4a453c";g.fillRect(10,12,44,34);
+  g.fillStyle=lit?"#d9b061":"#26333f";g.fillRect(13,15,38,28);
+  g.fillStyle=lit?"#f0d492":"#33475a";g.fillRect(13,15,18,28);
+  g.fillStyle=lit?"#a87f36":"#141c24";g.fillRect(31,15,2,28);
+  g.fillStyle="#5c564e";g.fillRect(8,46,48,4);
+  g.fillStyle="rgba(0,0,0,0.3)";g.fillRect(10,12,44,2);
+}
+const TEX_HOUSE=makeTexCanvas(g=>{houseBase(g);});
+const TEX_HOUSEW=makeTexCanvas(g=>{houseBase(g);windowFrame(g,false);});
+const TEX_HOUSEL=makeTexCanvas(g=>{houseBase(g);windowFrame(g,true);});
+const WT=[null,TEX_INT1,TEX_INT2,TEX_HOUSE,TEX_HOUSEW,TEX_HOUSEL];
 const TEX_CEIL=makeTexCanvas(g=>{
   g.fillStyle="#171a20";g.fillRect(0,0,64,64);
   g.fillStyle="#101318";g.fillRect(0,30,64,3);g.fillRect(30,0,3,64);
@@ -1445,10 +1466,12 @@ function render(){
     for(let i=0;i<nd.data.length;i+=4){const v=Math.random()*255|0;nd.data[i]=nd.data[i+1]=nd.data[i+2]=v;nd.data[i+3]=255;}
     ng.putImageData(nd,0,0);
   }
-  ctx.globalAlpha=0.055;
-  ctx.drawImage(render.noise,Math.random()*-160,Math.random()*-100,CW+160,CH+100);
+  render.nf=(render.nf||0)+1;
+  if(render.nf%4===1){render.nx=Math.random()*-160;render.ny=Math.random()*-100;}
+  ctx.globalAlpha=0.026;
+  ctx.drawImage(render.noise,render.nx||0,render.ny||0,CW+160,CH+100);
   ctx.globalAlpha=1;
-  ctx.fillStyle="rgba(0,0,0,0.05)";
+  ctx.fillStyle="rgba(0,0,0,0.03)";
   for(let gy=0;gy<CH;gy+=3)ctx.fillRect(0,gy,CW,1);
   if(p.blind>0){ctx.fillStyle="rgba(255,255,255,"+Math.min(1,p.blind)+")";ctx.fillRect(0,0,CW,CH);}
   if(nv){

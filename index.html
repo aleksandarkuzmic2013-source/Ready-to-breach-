@@ -1504,13 +1504,45 @@ function render(){
   sprites.sort((a,b)=>b.dist-a.dist);
   sprites.forEach(s=>{
     const sx=s.x-p.x,sy=s.y-p.y;
+    if(s.flat){
+      const wx=Math.cos(s.rot+Math.PI/2),wy=Math.sin(s.rot+Math.PI/2),w2=s.sw/2;
+      const axc=s.x-wx*w2,ayc=s.y-wy*w2,bxc=s.x+wx*w2,byc=s.y+wy*w2;
+      const tax=invDet*(dirY*(axc-p.x)-dirX*(ayc-p.y));
+      const tay=invDet*(-plY*(axc-p.x)+plX*(ayc-p.y));
+      const tbx=invDet*(dirY*(bxc-p.x)-dirX*(byc-p.y));
+      const tby=invDet*(-plY*(bxc-p.x)+plX*(byc-p.y));
+      if(tay<=0.12||tby<=0.12)return;
+      const xa=(RW/2)*(1+tax/tay),xb=(RW/2)*(1+tbx/tby);
+      if(Math.abs(xb-xa)<1)return;
+      const iw=s.img.width,ih=s.img.height;
+      const lo=Math.max(0,Math.floor(Math.min(xa,xb))),hi=Math.min(RW-1,Math.ceil(Math.max(xa,xb)));
+      for(let col=lo;col<=hi;col++){
+        const u=(col+0.5-xa)/(xb-xa);
+        if(u<0||u>1)continue;
+        const inv=1/tay+u*(1/tby-1/tay);
+        if(inv<=0)continue;
+        const dep=1/inv;
+        if(zbuf[col]<=dep)continue;
+        const hcol=RH/dep;
+        const bottom=horizon+hcol/2;
+        const top=bottom-s.sh*hcol;
+        const cx=Math.min(RW-1,Math.max(0,col));
+        const light=ambient+coneC[cx]*(flashOn?Math.max(0,1-dep/8):0)+muzzle/(1+dep*1.6);
+        const alpha=Math.max(0,Math.min(1,light))*s.a*Math.max(0.12,1-Math.min(0.88,Math.max(0,(Math.sqrt(s.dist)-7)/16)));
+        if(alpha<0.03)continue;
+        const txx=Math.min(iw-1,Math.max(0,(u*iw)|0));
+        i2d.globalAlpha=alpha;
+        i2d.drawImage(s.img,txx,0,1,ih,col,top,1,s.sh*hcol);
+        i2d.globalAlpha=1;
+      }
+      return;
+    }
     const tx=invDet*(dirY*sx-dirX*sy);
     const ty=invDet*(-plY*sx+plX*sy);
     if(ty<=0.15||ty>35)return;
     const scrX=(RW/2)*(1+tx/ty);
     const h=RH/ty;
-    let sw=h*s.sw;const sh=h*s.sh;
-    if(s.flat)sw*=0.35+0.65*Math.abs(Math.cos(p.a-(s.rot||0)));
+    const sw=h*s.sw,sh=h*s.sh;
     const bottom=horizon+h/2;
     const top=bottom-sh;
     const x0=Math.floor(scrX-sw/2),x1=Math.ceil(scrX+sw/2);
@@ -1726,9 +1758,9 @@ function drawGunShape(v){
     c.fillStyle=g2;c.fillRect(x,y,w,h);
   }
   function hand(x,y,w,h){
-    c.fillStyle="#22272e";c.beginPath();c.ellipse(x,y,w,h,0,0,6.28);c.fill();
-    c.fillStyle="#2c323b";c.beginPath();c.ellipse(x-w*0.2,y-h*0.3,w*0.62,h*0.55,0,0,6.28);c.fill();
-    c.fillStyle="rgba(255,255,255,0.10)";c.beginPath();c.ellipse(x-w*0.35,y-h*0.42,w*0.3,h*0.24,0,0,6.28);c.fill();
+    c.fillStyle="#262c34";c.beginPath();c.ellipse(x,y,w*1.35,h*1.35,0,0,6.28);c.fill();
+    c.fillStyle="#313842";c.beginPath();c.ellipse(x-w*0.2,y-h*0.3,w*0.75,h*0.65,0,0,6.28);c.fill();
+    c.fillStyle="rgba(255,255,255,0.12)";c.beginPath();c.ellipse(x-w*0.35,y-h*0.42,w*0.36,h*0.28,0,0,6.28);c.fill();
   }
   if(v==="rifle"){
     metal(-46,-60,18,12,"#1e222a");
@@ -1830,9 +1862,9 @@ function drawViewmodel(){
     return;
   }
   ctx.save();
-  ctx.translate(CW/2+bob*0.5+rec*8,CH+30+rec*30+rl+bob*0.3);
+  ctx.translate(CW/2+bob*0.5+rec*8,CH+34+rec*30+rl+bob*0.3);
   ctx.rotate(rec*0.05);
-  ctx.scale(1.7,1.7);
+  ctx.scale(1.9,1.9);
   drawGunShape(w.def.view);
   ctx.restore();
   if(p.muzzleT>0){

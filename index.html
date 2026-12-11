@@ -10,8 +10,8 @@
   }
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#020305;color:var(--txt);font-family:"Segoe UI",Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh}
-  #game{position:relative;width:960px;height:600px;background:#000;box-shadow:0 0 70px #000;overflow:hidden;border:1px solid var(--line)}
-  canvas#cv{display:block;width:960px;height:600px;cursor:none}
+  #game{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:#000;box-shadow:0 0 70px #000;overflow:hidden;border:1px solid var(--line);transform:translate(-50%,-50%) scale(1)}
+  canvas#cv{display:block;width:1920px;height:1080px;cursor:none}
   .screen{position:absolute;inset:0;background:linear-gradient(160deg,#0a0e14 0%,#101722 55%,#0a0d12 100%);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20}
   .screen.show{display:flex}
   .stripes{position:absolute;top:0;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,var(--blue) 0 40px,#12202e 40px 80px)}
@@ -85,7 +85,7 @@
 </head>
 <body>
 <div id="game">
-  <canvas id="cv" width="960" height="600"></canvas>
+  <canvas id="cv" width="1920" height="1080"></canvas>
 
   <div id="hud">
     <div id="msgs"></div>
@@ -411,7 +411,8 @@ const MAPS=[
 ]}
 ];
 
-const GW=40,GH=30,RW=520,RH=320,CW=960,CH=600,PLANE=0.66;
+const GW=40,GH=30,CW=1920,CH=1080,PLANE=0.66;
+let RW=960,RH=540,resScale=0.5;
 const DIFF={
   easy:{label:"LEICHT",aim:1.0,edmg:8, ehp:60, range:9.0, rate:1.2, acc:0.5, col:"#3ecf6e"},
   med :{label:"MITTEL",aim:0.8,edmg:11,ehp:80, range:10.5,rate:0.95,acc:0.62,col:"#e8b23a"},
@@ -449,12 +450,25 @@ let money=0;
 try{money=parseInt(localStorage.getItem("swat3d_money")||"0")||0;}catch(e){}
 
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
-const internal=document.createElement("canvas");internal.width=RW;internal.height=RH;
+const internal=document.createElement("canvas");
 const i2d=internal.getContext("2d");
-const img=i2d.createImageData(RW,RH);
-const u32=new Uint32Array(img.data.buffer);
-const zbuf=new Float32Array(RW);
-const boxTop=new Float32Array(RW),boxD=new Float32Array(RW);
+let img=null,u32=null,zbuf=null,boxTop=null,boxD=null,skyCol=null,coneC=null;
+function applyRes(nw,nh){
+  RW=nw;RH=nh;
+  internal.width=RW;internal.height=RH;
+  img=i2d.createImageData(RW,RH);
+  u32=new Uint32Array(img.data.buffer);
+  zbuf=new Float32Array(RW);
+  boxTop=new Float32Array(RW);boxD=new Float32Array(RW);
+  buildSkyCone();
+}
+function setResScale(s){
+  s=Math.max(0.25,Math.min(1,s));
+  if(Math.abs(s-resScale)<0.04)return;
+  resScale=s;
+  applyRes(Math.round(CW*s/8)*8,Math.round(CH*s/8)*8);
+}
+applyRes(960,540);
 const $=id=>document.getElementById(id);
 
 let state="intro",game=null,currentMission=0;
@@ -1159,16 +1173,18 @@ const TEX_CEIL=makeTexCanvas(g=>{
   for(let i=0;i<100;i++){g.fillStyle="rgba(0,0,0,"+(r()*0.2)+")";g.fillRect(r()*64|0,r()*64|0,3,1);}
 });
 const TEX_WALL=[TEX_BRICK,TEX_BRICK,TEX_METAL,TEX_CONCRETE];
-const skyCol=new Uint32Array(RH);
-for(let y=0;y<RH;y++){
-  const t=y/RH;
-  const r=(6+t*14)|0,gg=(9+t*20)|0,b=(16+t*36)|0;
-  skyCol[y]=0xff000000|(b<<16)|(gg<<8)|r;
-}
-const coneC=new Float32Array(RW);
-for(let x=0;x<RW;x++){
-  const c=Math.abs(2*x/RW-1);
-  coneC[x]=Math.pow(Math.max(0,1-c/0.95),1.6);
+function buildSkyCone(){
+  skyCol=new Uint32Array(RH);
+  for(let y=0;y<RH;y++){
+    const t=y/RH;
+    const r=(6+t*14)|0,gg=(9+t*20)|0,b=(16+t*36)|0;
+    skyCol[y]=0xff000000|(b<<16)|(gg<<8)|r;
+  }
+  coneC=new Float32Array(RW);
+  for(let x=0;x<RW;x++){
+    const c=Math.abs(2*x/RW-1);
+    coneC[x]=Math.pow(Math.max(0,1-c/0.95),1.6);
+  }
 }
 function texLight(v,l,tintR,tintG){
   let r=((v&255)*l)>>8,gg=(((v>>>8)&255)*l)>>8,b=(((v>>>16)&255)*l)>>8;
@@ -1738,8 +1754,8 @@ function render(){
   drawViewmodel();
   if(g.peek)renderPeekCam(g.peek);
   if(!render.noise){
-    render.noise=document.createElement("canvas");render.noise.width=240;render.noise.height=150;
-    const ng=render.noise.getContext("2d"),nd=ng.createImageData(240,150);
+    render.noise=document.createElement("canvas");render.noise.width=480;render.noise.height=300;
+    const ng=render.noise.getContext("2d"),nd=ng.createImageData(480,300);
     for(let i=0;i<nd.data.length;i+=4){const v=Math.random()*255|0;nd.data[i]=nd.data[i+1]=nd.data[i+2]=v;nd.data[i+3]=255;}
     ng.putImageData(nd,0,0);
   }
@@ -1749,12 +1765,12 @@ function render(){
   ctx.drawImage(render.noise,render.nx||0,render.ny||0,CW+160,CH+100);
   ctx.globalAlpha=1;
   ctx.fillStyle="rgba(0,0,0,0.03)";
-  for(let gy=0;gy<CH;gy+=3)ctx.fillRect(0,gy,CW,1);
+  for(let gy=0;gy<CH;gy+=5)ctx.fillRect(0,gy,CW,1);
   if(p.blind>0){ctx.fillStyle="rgba(255,255,255,"+Math.min(1,p.blind)+")";ctx.fillRect(0,0,CW,CH);}
   if(nv){
     ctx.fillStyle="rgba(90,255,150,0.16)";ctx.fillRect(0,0,CW,CH);
     ctx.fillStyle="rgba(0,0,0,0.05)";
-    for(let y=0;y<CH;y+=4)ctx.fillRect(0,y,CW,1);
+    for(let y=0;y<CH;y+=7)ctx.fillRect(0,y,CW,1);
     const vg=ctx.createRadialGradient(CW/2,CH/2,CH*0.35,CW/2,CH/2,CH*0.75);
     vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,20,5,0.85)");
     ctx.fillStyle=vg;ctx.fillRect(0,0,CW,CH);
@@ -1798,8 +1814,9 @@ function renderPeekCam(peek){
   let dx=cx-p.x,dy=cy-p.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
   const camX=cx+dx*0.62,camY=cy+dy*0.62;
   const ang=Math.atan2(dy,dx);
-  const PW=250,PH=150,ox=CW-PW-16,oy=54;
-  ctx.save();
+  const kk=CW/960;
+  ctx.save();ctx.scale(kk,kk);
+  const PW=250,PH=150,ox=CW/kk-PW-16,oy=54;
   ctx.beginPath();ctx.rect(ox,oy,PW,PH);ctx.clip();
   ctx.fillStyle="#010302";ctx.fillRect(ox,oy,PW,PH);
   const horizonY=oy+PH*0.42;
@@ -1859,8 +1876,10 @@ function renderPeekCam(peek){
 }
 function drawMinimap(){
   if(!game)return;
-  const g=game,sc=3,mw=GW*sc,mh=GH*sc;
-  const ox=16,oy=CH-mh-52;
+  const g=game,kk=CW/960;
+  ctx.save();ctx.scale(kk,kk);
+  const sc=3,mw=GW*sc,mh=GH*sc;
+  const ox=16,oy=CH/kk-mh-52;
   ctx.globalAlpha=0.82;
   ctx.fillStyle="#05070b";ctx.fillRect(ox-3,oy-3,mw+6,mh+6);
   ctx.strokeStyle="#1d2735";ctx.strokeRect(ox-3,oy-3,mw+6,mh+6);
@@ -1889,7 +1908,7 @@ function drawMinimap(){
   ctx.fillStyle="#7ec3ff";
   ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-3);ctx.lineTo(-3,3);ctx.closePath();ctx.fill();
   ctx.restore();
-  ctx.globalAlpha=1;
+  ctx.restore();
 }
 const vmHands=[];
 function drawGunShape(v){
@@ -2325,7 +2344,7 @@ document.addEventListener("mousemove",e=>{
   if(!mouseLocked||state!=="play"||!game)return;
   const p=game.player;
   p.a+=e.movementX*0.0022;
-  p.pitch=Math.max(-60,Math.min(60,p.pitch-e.movementY*0.6));
+  const pk=RH/320;p.pitch=Math.max(-60*pk,Math.min(60*pk,p.pitch-e.movementY*0.6*pk));
 });
 document.addEventListener("mousedown",e=>{
   if(state!=="play"||!game)return;
@@ -2361,11 +2380,24 @@ $("abortbtn").addEventListener("click",e=>{
   buildMenu();show("scr-menu");state="menu";
 });
 
-let last=performance.now();
+function fitGame(){
+  const s=Math.min(innerWidth/CW,innerHeight/CH);
+  document.getElementById("game").style.transform="translate(-50%,-50%) scale("+s+")";
+}
+addEventListener("resize",fitGame);fitGame();
+let last=performance.now(),ftA=0,fnA=0;
 function tick(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(state==="play"&&game){update(dt);updateHud();}
   if(game&&state!=="intro"&&state!=="menu")render();
+  ftA+=dt;fnA++;
+  if(fnA>=40){
+    const fps=fnA/ftA;ftA=0;fnA=0;
+    if(state==="play"&&game){
+      if(fps<38)setResScale(resScale*0.85);
+      else if(fps>55)setResScale(resScale*1.12);
+    }
+  }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);

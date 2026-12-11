@@ -1632,120 +1632,22 @@ function render(){
     }
   });
 
-  const parts=[];
-  function addBox(cx,cy,hw,hd,h0,h1,c,a){
-    parts.push({x0:cx-hw,x1:cx+hw,y0:cy-hd,y1:cy+hd,h0:h0,h1:h1,c:c,a:a||1});
-  }
-  function personPose(px,py,o){
-    const fx=o.fx||0,fy=o.fy||1,ga=o.ga||1;
-    if(o.pose==="dead"){
-      addBox(px+fx*0.10,py+fy*0.10,0.32,0.15,0,0.13,o.shirt,ga);
-      addBox(px+fx*0.42,py+fy*0.42,0.10,0.10,0,0.12,o.skin,ga);
-      return;
-    }
-    const kn=o.pose==="kneel";
-    const tB=kn?0.20:0.34,tT=kn?0.44:0.62,hT=kn?0.58:0.78;
-    if(kn){
-      addBox(px,py,0.16,0.12,0,tB,o.pants,ga);
-    }else{
-      const ph=(o.walk==null)?0:(o.walk?1:-1);
-      addBox(px+fx*0.07*ph-fy*0.08,py+fy*0.07*ph+fx*0.08,0.07,0.07,0,0.34,o.pants,ga);
-      addBox(px-fx*0.07*ph+fy*0.08,py-fy*0.07*ph-fx*0.08,0.07,0.07,0,0.34,o.pants,ga);
-    }
-    addBox(px,py,0.19,0.12,tB,tT,o.shirt,ga);
-    addBox(px+fx*0.02,py+fy*0.02,0.10,0.10,tT,hT,o.skin,ga);
-    const nx=-fy,ny=fx;
-    if(o.arms==="up"){
-      addBox(px+nx*0.24,py+ny*0.24,0.05,0.05,tT,hT+0.06,o.shirt,ga);
-      addBox(px-nx*0.24,py-ny*0.24,0.05,0.05,tT,hT+0.06,o.shirt,ga);
-    }else{
-      addBox(px+nx*0.23,py+ny*0.23,0.05,0.05,tB+0.04,tT+0.02,o.shirt,ga);
-      addBox(px-nx*0.23,py-ny*0.23,0.05,0.05,tB+0.04,tT+0.02,o.shirt,ga);
-    }
-    if(o.rifle)addBox(px+fx*0.30,py+fy*0.30,0.05,0.05,tT-0.16,tT-0.10,[22,25,30],ga);
-  }
+  const sprites=[];
   g.enemies.forEach(e=>{
-    const fx=Math.cos(e.angle),fy=Math.sin(e.angle),ga=e.ghostUntil>g.time?0.6:1;
-    if(e.dead)personPose(e.x,e.y,{pose:"dead",fx:fx,fy:fy,shirt:[66,58,50],skin:[188,142,100],pants:[30,33,38],ga:ga});
-    else if(e.arrested)personPose(e.x,e.y,{pose:"kneel",fx:fx,fy:fy,shirt:[66,58,50],skin:[188,142,100],pants:[30,33,38],ga:ga});
-    else if(e.surrendered)personPose(e.x,e.y,{pose:"stand",fx:fx,fy:fy,arms:"up",walk:null,shirt:[66,58,50],skin:[188,142,100],pants:[30,33,38],ga:ga});
-    else if(e.stun>0)personPose(e.x,e.y,{pose:"stand",fx:fx,fy:fy,arms:"up",walk:null,shirt:[66,58,50],skin:[188,142,100],pants:[30,33,38],ga:ga});
-    else personPose(e.x,e.y,{pose:"stand",fx:fx,fy:fy,walk:((e.animT*3|0)%2)===1,rifle:true,shirt:[66,58,50],skin:[188,142,100],pants:[30,33,38],ga:ga});
+    if(e.dead){sprites.push({x:e.x,y:e.y,img:SPR.enemyDead,sw:0.85,sh:0.32,a:1});return;}
+    if(e.arrested){sprites.push({x:e.x,y:e.y,img:SPR.enemyArr,sw:0.55,sh:0.62,a:1});return;}
+    let img=null,sh=0.75;
+    if(e.surrendered)img=SPR.enemySurr;
+    else if(e.stun>0)img=SPR.enemyStun;
+    else if(e.state==="aim"||e.state==="shoot")img=e.muzzleT>0?SPR.enemyShoot:SPR.enemyAim;
+    else img=(e.animT*3|0)%2?SPR.enemyB:SPR.enemyA;
+    sprites.push({x:e.x,y:e.y,img:img,sw:0.55,sh:sh,a:1,ref:e});
   });
   g.hostages.forEach(h=>{
     if(h.dead)return;
-    const fx=Math.cos(h.angle),fy=Math.sin(h.angle);
-    if(h.secured||h.kneel)personPose(h.x,h.y,{pose:"kneel",fx:fx,fy:fy,shirt:[196,160,90],skin:[201,155,114],pants:[70,78,90]});
-    else personPose(h.x,h.y,{pose:"stand",fx:fx,fy:fy,walk:((h.animT*3|0)%2)===1,shirt:[196,160,90],skin:[201,155,114],pants:[70,78,90]});
+    const img=h.secured?SPR.hostSec:(h.kneel?SPR.hostKneel:((h.animT*3|0)%2?SPR.hostA:SPR.hostA));
+    sprites.push({x:h.x,y:h.y,img:img,sw:0.55,sh:h.kneel?0.62:0.75,a:1});
   });
-  parts.forEach(pt=>{pt.d=Math.max(Math.abs((pt.x0+pt.x1)/2-p.x),Math.abs((pt.y0+pt.y1)/2-p.y));});
-  parts.sort((a,b)=>b.d-a.d);
-  const iD=1/(plX*dirY-dirX*plY);
-  for(const bc of parts){
-    for(let x=0;x<RW;x++){
-      const camX=2*x/RW-1;
-      const rX=dirX+plX*camX,rY=dirY+plY*camX;
-      let t0=-1e9,t1=1e9,ax0=0;
-      if(Math.abs(rX)>1e-9){
-        let ta=(bc.x0-p.x)/rX,tb=(bc.x1-p.x)/rX;
-        if(ta>tb){const q=ta;ta=tb;tb=q;}
-        t0=ta;t1=tb;ax0=0;
-      }else if(p.x<bc.x0||p.x>bc.x1)continue;
-      if(Math.abs(rY)>1e-9){
-        let ta=(bc.y0-p.y)/rY,tb=(bc.y1-p.y)/rY;
-        if(ta>tb){const q=ta;ta=tb;tb=q;}
-        if(ta>t0){t0=ta;ax0=1;}
-        if(tb<t1)t1=tb;
-      }else if(p.y<bc.y0||p.y>bc.y1)continue;
-      if(t1<=0.01||t0<=0.01||t0>=t1)continue;
-      const kk=dirX*rX+dirY*rY;
-      if(kk<=1e-6)continue;
-      const p0=t0*kk,p1=t1*kk;
-      if(p0>=zbuf[x])continue;
-      const fog=Math.min(0.85,Math.max(0,(p0-7)/16));
-      i2d.globalAlpha=Math.max(0,1-fog)*bc.a;
-      const yTop=horizon+RH*(0.5-bc.h1)/p0;
-      const yBot=horizon+RH*(0.5-bc.h0)/p0;
-      const fA=ax0===0?0.82:0.6;
-      const r=(bc.c[0]*fA*shade)|0,gg=(bc.c[1]*fA*shade)|0,b=(bc.c[2]*fA*shade)|0;
-      let y0=Math.max(0,Math.ceil(yTop)),y1=Math.min(RH,Math.floor(yBot));
-      if(p0>boxD[x]&&boxTop[x]<y1)y1=Math.max(y0,Math.floor(boxTop[x]));
-      if(y1>y0){
-        i2d.fillStyle="rgb("+r+","+gg+","+b+")";
-        i2d.fillRect(x,y0,1,y1-y0);
-        const band=Math.max(1,((y1-y0)*0.18)|0);
-        i2d.fillStyle="rgba(0,0,0,0.30)";
-        i2d.fillRect(x,y1-band,1,band);
-        i2d.fillStyle="rgba(255,255,255,0.10)";
-        i2d.fillRect(x,y0,1,Math.max(1,band>>1));
-      }
-      if(bc.h1>=0.5){zbuf[x]=Math.min(zbuf[x],p0);}
-      else if(p0<boxD[x]){
-        boxD[x]=p0;
-        let yt=yTop;
-        if(bc.h1<0.5){const yA=horizon+RH*(0.5-bc.h1)/p0,yB=horizon+RH*(0.5-bc.h1)/p1;yt=Math.min(yt,yA,yB);}
-        boxTop[x]=yt;
-      }
-    }
-  }
-  i2d.globalAlpha=1;
-  g.enemies.forEach(e=>{
-    if(e.dead||e.arrested||e.surrendered||e.stun>0)return;
-    if(e.state!=="aim"&&e.state!=="shoot")return;
-    const sx2=e.x-p.x,sy2=e.y-p.y;
-    const tx2=iD*(dirY*sx2-dirX*sy2),ty2=iD*(-plY*sx2+plX*sy2);
-    if(ty2<=0.15)return;
-    const scrX2=(RW/2)*(1+tx2/ty2);
-    const cx2=Math.min(RW-1,Math.max(0,Math.round(scrX2)));
-    if(zbuf[cx2]<=ty2)return;
-    const ly2=horizon+RH*(0.5-0.47)/ty2;
-    const grd=i2d.createRadialGradient(scrX2,ly2,0,scrX2,ly2,e.muzzleT>0?26:6);
-    if(e.muzzleT>0){grd.addColorStop(0,"rgba(255,200,80,0.95)");grd.addColorStop(1,"rgba(255,140,40,0)");}
-    else{grd.addColorStop(0,"rgba(255,60,50,0.95)");grd.addColorStop(1,"rgba(255,60,50,0)");}
-    i2d.fillStyle=grd;i2d.beginPath();i2d.arc(scrX2,ly2,e.muzzleT>0?26:6,0,6.28);i2d.fill();
-  });
-
-  const sprites=[];
   g.nades.forEach(n=>sprites.push({x:n.x,y:n.y,img:SPR.nade,sw:0.12,sh:0.16,a:1}));
   g.impacts.forEach(m=>sprites.push({x:m.x,y:m.y,img:SPR.impact,sw:0.14,sh:0.14,a:Math.min(1,m.t*4)}));
   g.props.forEach(pr=>{if(BOXCFG[pr.kind])return;const pc=PROPCFG[pr.kind];sprites.push({x:pr.x,y:pr.y,img:SPR[pc[0]],sw:pc[1],sh:pc[2],a:1,rot:pr.rot||0,flat:!(pr.kind==="T"||pr.kind==="u"||pr.kind==="L")});});

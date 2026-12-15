@@ -38,6 +38,9 @@
   .eq.sel{border-color:var(--acc);background:#141008}
   .eq small{color:var(--dim);display:block;font-size:18px;margin-top:4px}
   .eq b{color:#fff}
+  .eq .price{float:right;color:#e8b23a;font-weight:700;font-size:20px;margin-left:12px}
+  .eq.cant{border-color:#5a2620;opacity:.8}
+  .eq.cant .price{color:#e0483e}
   .statrow{display:flex;justify-content:space-between;color:var(--dim);font-size:17px;margin-top:6px;letter-spacing:.5px}
   kbd{background:#141b26;border:1px solid #2a3648;border-bottom-width:3px;border-radius:6px;padding:3px 12px;color:#fff;font-family:Consolas,monospace;font-size:19px}
   .ctrls div{margin-bottom:10px;font-size:21px;color:var(--dim)}
@@ -418,18 +421,28 @@ const DIFF={
   med :{label:"MITTEL",aim:0.8,edmg:11,ehp:80, range:10.5,rate:0.95,acc:0.62,col:"#e8b23a"},
   hard:{label:"SCHWER",aim:0.6,edmg:14,ehp:100,range:12.0,rate:0.75,acc:0.72,col:"#e0483e"}
 };
-const PRIMARIES=[
-  {id:"m4a1", name:"M4A1 CARBINE",   dmg:26,rpm:750,auto:true, spread:0.045,mag:30,reload:2.0,pellets:1,supp:false,view:"rifle",  desc:"Standard-Sturmgewehr der Einheit"},
-  {id:"mp5a5",name:"MP5A5 SD",       dmg:20,rpm:800,auto:true, spread:0.06, mag:30,reload:1.8,pellets:1,supp:true, view:"smg",    desc:"Gedämpft – wenig Lärm, wenig Aufmerksamkeit"},
-  {id:"benelli",name:"BENELLI M4",   dmg:11,rpm:170,auto:true, spread:0.13, mag:8, reload:2.8,pellets:6,supp:false,view:"shotgun",desc:"Automatische Entry-Shotgun"},
-  {id:"p90",  name:"FN P90",         dmg:18,rpm:900,auto:true, spread:0.075,mag:50,reload:2.3,pellets:1,supp:false,view:"smg",    desc:"50 Schuss – Bullpup-PDW"},
-  {id:"scar", name:"SCAR-H",         dmg:40,rpm:450,auto:true, spread:0.05, mag:20,reload:2.2,pellets:1,supp:false,view:"rifle",  desc:"Schweres Kaliber .308 – hoher Schaden"}
+const WPISTOL=[
+  {id:"g17",  name:"GLOCK 17",       dmg:26,rpm:420,auto:false,spread:0.055,mag:17,reload:1.2,pellets:1,supp:false,view:"pistol",cat:"P",price:0,   desc:"9\u00d719 mm \u2013 schnelle Nachfolgesch\u00fcsse"},
+  {id:"m9",   name:"BERETTA M9",     dmg:30,rpm:340,auto:false,spread:0.05, mag:15,reload:1.3,pellets:1,supp:false,view:"pistol",cat:"P",price:600, desc:"US-Klassiker 9\u00d719 mm \u2013 schwer und pr\u00e4zise"},
+  {id:"p226", name:"SIG SAUER P226", dmg:34,rpm:300,auto:false,spread:0.05, mag:15,reload:1.4,pellets:1,supp:false,view:"pistol",cat:"P",price:900, desc:"Klassische S.W.A.T.-Dienstpistole \u2013 .40 S&W"},
+  {id:"taser",name:"TASER X26P",     dmg:0, rpm:70, auto:false,spread:0.01, mag:4, reload:2.6,pellets:1,supp:true, view:"taser", taser:true,cat:"P",price:500, desc:"Nicht-t\u00f6dlich: bet\u00e4ubt 4 s \u2013 dann [J] festnehmen"}
 ];
-const SECONDARIES=[
-  {id:"g17",  name:"GLOCK 17",       dmg:26,rpm:420,auto:false,spread:0.055,mag:17,reload:1.2,pellets:1,supp:false,view:"pistol",desc:"Schnelle Nachfolgeschüsse"},
-  {id:"p226", name:"SIG SAUER P226", dmg:34,rpm:300,auto:false,spread:0.05, mag:15,reload:1.4,pellets:1,supp:false,view:"pistol",desc:"Klassische S.W.A.T.-Dienstpistole"},
-  {id:"taser",name:"TASER X26P",     dmg:0, rpm:70, auto:false,spread:0.01, mag:4, reload:2.6,pellets:1,supp:true, view:"taser", taser:true,desc:"Nicht-tödlich: betäubt 4 s – dann [J] festnehmen"}
+const WSMG=[
+  {id:"mp5a5",name:"MP5A5 SD",       dmg:20,rpm:800,auto:true, spread:0.06, mag:30,reload:1.8,pellets:1,supp:true, view:"smg",cat:"M",price:1000,desc:"Ged\u00e4mpft \u2013 wenig L\u00e4rm, wenig Aufmerksamkeit"},
+  {id:"mp7",  name:"HK MP7A2",       dmg:16,rpm:950,auto:true, spread:0.055,mag:40,reload:1.7,pellets:1,supp:false,view:"smg",cat:"M",price:1400,desc:"PDW 4,6\u00d730 mm \u2013 extrem hohe Feuerrate"},
+  {id:"p90",  name:"FN P90",         dmg:18,rpm:900,auto:true, spread:0.075,mag:50,reload:2.3,pellets:1,supp:false,view:"smg",cat:"M",price:1800,desc:"50 Schuss \u2013 Bullpup-PDW"}
 ];
+const WAR=[
+  {id:"m4a1",name:"M4A1 CARBINE",    dmg:26,rpm:750,auto:true, spread:0.045,mag:30,reload:2.0,pellets:1,supp:false,view:"rifle",cat:"R",price:0,   desc:"Standard-Sturmgewehr der Einheit \u2013 5,56\u00d745 mm"},
+  {id:"g36", name:"HK G36",          dmg:28,rpm:760,auto:true, spread:0.042,mag:30,reload:2.1,pellets:1,supp:false,view:"rifle",cat:"R",price:1800,desc:"Bundeswehr-Sturmgewehr 5,56\u00d745 mm"},
+  {id:"ak47",name:"AK-47 (M43)",     dmg:38,rpm:600,auto:true, spread:0.06, mag:30,reload:2.4,pellets:1,supp:false,view:"rifle",cat:"R",price:2400,desc:"7,62\u00d739 mm M43 \u2013 maximaler Durchschlag"},
+  {id:"scar",name:"SCAR-H",          dmg:40,rpm:450,auto:true, spread:0.05, mag:20,reload:2.2,pellets:1,supp:false,view:"rifle",cat:"R",price:3000,desc:"Schweres Kaliber .308 \u2013 hoher Schaden"}
+];
+const WSG=[
+  {id:"benelli",name:"BENELLI M4",   dmg:11,rpm:170,auto:true, spread:0.13, mag:8, reload:2.8,pellets:6,supp:false,view:"shotgun",cat:"S",price:1500,desc:"Automatische Entry-Shotgun \u2013 12 Gauge"}
+];
+const PRIMARIES=WSMG.concat(WAR).concat(WSG);
+const SECONDARIES=WPISTOL;
 const HELMETS=[
   {id:"cap",  name:"FLEX-CAP",        hp:0, speed:1.06,desc:"Kaum Schutz, maximale Beweglichkeit"},
   {id:"tac",  name:"TACTICAL HELM",   hp:15,speed:1.0, desc:"FAST-Helm mit Visier – der Allrounder"},
@@ -444,6 +457,11 @@ const ALLW={};
 PRIMARIES.concat(SECONDARIES).forEach(w=>ALLW[w.id]=w);
 let loadout={primary:"m4a1",secondary:"g17",helmet:"tac",vest:"tac",nvg:true,flash:true};
 try{const s=localStorage.getItem("swat3d_loadout");if(s)loadout=Object.assign(loadout,JSON.parse(s));}catch(e){}
+let owned=["m4a1","g17","taser"];
+try{const o=JSON.parse(localStorage.getItem("swat3d_owned")||"null");if(Array.isArray(o)&&o.length)owned=o;}catch(e){}
+[loadout.primary,loadout.secondary].forEach(id=>{if(ALLW[id]&&!owned.includes(id))owned.push(id);});
+function saveOwned(){try{localStorage.setItem("swat3d_owned",JSON.stringify(owned));}catch(e){}}
+let shopFlash=0;
 let progress={};
 try{progress=JSON.parse(localStorage.getItem("swat3d_progress")||"{}");}catch(e){}
 let money=0;
@@ -509,6 +527,7 @@ function sfx(type){
     case "hurt": tone(300,120,0.15,0.4,"triangle");break;
     case "cuff": tone(900,700,0.05,0.3,"square");setTimeout(()=>tone(700,500,0.05,0.3,"square"),110);break;
     case "pick": tone(1200,900,0.04,0.15,"square");break;
+    case "deny": tone(210,160,0.16,0.3,"square");break;
     case "reload":tone(500,300,0.08,0.25,"square");break;
     case "peek": tone(1600,1200,0.06,0.12,"sine");break;
     case "taser": tone(1400,300,0.09,0.35,"sawtooth");tone(2200,500,0.07,0.25,"square");break;
@@ -771,9 +790,9 @@ function shootRay(a,dmg,taser){
           e.hp-=dmgEff;
           if(!e.surrendered){
             e.lastSeen={x:p.x,y:p.y};e.alertT=6;
-            if(e.hp<=0){e.dead=true;g.kills++;g.earn+=200;g.hitkill=true;addMsg("Täter ausgeschaltet. (+$200)","#e0483e");checkObjective();}
+            if(e.hp<=0){e.dead=true;g.kills++;g.earn+=250;g.hitkill=true;addMsg("T\u00e4ter ausgeschaltet. (+$250)","#e0483e");checkObjective();}
             else{e.state="aim";e.aimT=Math.min(e.aimT||0.3,0.3);}
-          }else if(e.hp<=0){e.dead=true;g.kills++;g.earn+=200;g.hitkill=true;checkObjective();}
+          }else if(e.hp<=0){e.dead=true;g.kills++;g.earn+=250;g.hitkill=true;checkObjective();}
         }
         g.hitmark=0.18;
         if(!g.hitkill)sfx("hit");
@@ -828,10 +847,10 @@ function finishChannel(){
   }else if(ch.type==="cuff"){
     const t=ch.target;
     if(ch.isHostage){
-      t.secured=true;game.secured++;game.earn+=300;
+      t.secured=true;game.secured++;game.earn+=400;
       sfx("cuff");addMsg("Geisel gesichert! ("+game.secured+"/"+game.hostages.length+")","#3ecf6e");
     }else{
-      t.arrested=true;game.arrests++;game.earn+=500;
+      t.arrested=true;game.arrests++;game.earn+=650;
       sfx("cuff");addMsg("Täter festgenommen! ("+game.arrests+"/"+game.enemies.length+")","#3ecf6e");
     }
     checkObjective();
@@ -2288,7 +2307,9 @@ function buildMenu(){
   const ml=$("mlist");ml.innerHTML="";
   const mb=document.createElement("div");
   mb.style.cssText="color:#e8b23a;font-weight:700;letter-spacing:1px;margin-bottom:12px;font-size:22px";
-  mb.textContent="KONTO: $"+money;
+  const hot=Date.now()-shopFlash<1600;
+  mb.textContent=hot?"KONTO: $"+money+" \u2013 ZU WENIG GELD!":"KONTO: $"+money;
+  mb.style.color=hot?"#e0483e":"#e8b23a";
   ml.appendChild(mb);
   MAPS.forEach((m,i)=>{
     const d=DIFF[m.diff];
@@ -2313,8 +2334,34 @@ function buildMenu(){
       eq.appendChild(el);
     });
   }
-  section("PRIM\u00c4RWAFFE",PRIMARIES,"primary");
-  section("SEKUND\u00c4RWAFFE",SECONDARIES,"secondary");
+  function wSection(title,items,key){
+    const h=document.createElement("div");
+    h.style.cssText="color:var(--acc);letter-spacing:2px;font-size:19px;margin:16px 0 10px;font-weight:700";
+    h.textContent=title;eq.appendChild(h);
+    items.forEach(it=>{
+      const has=owned.includes(it.id);
+      const el=document.createElement("div");
+      el.className="eq"+(loadout[key]===it.id?" sel":"")+(!has&&money<it.price?" cant":"");
+      if(has){
+        el.innerHTML="<b>"+it.name+"</b><small>"+it.desc+"</small>";
+        el.onclick=()=>{loadout[key]=it.id;saveLoadout();sfx("pick");buildMenu();};
+      }else{
+        el.innerHTML="<b>"+it.name+'</b><span class="price">$'+it.price+"</span><small>"+it.desc+"</small>";
+        el.onclick=()=>{
+          if(money>=it.price){
+            money-=it.price;saveMoney();owned.push(it.id);saveOwned();
+            loadout[key]=it.id;saveLoadout();sfx("pick");
+          }else{shopFlash=Date.now();sfx("deny");}
+          buildMenu();
+        };
+      }
+      eq.appendChild(el);
+    });
+  }
+  wSection("PISTOLEN \u00b7 SLOT [2]",WPISTOL,"secondary");
+  wSection("MASCHINENPISTOLEN \u00b7 SLOT [1]",WSMG,"primary");
+  wSection("STURMGEWEHRE \u00b7 SLOT [1]",WAR,"primary");
+  wSection("SCHROTFLINTEN \u00b7 SLOT [1]",WSG,"primary");
   section("HELM",HELMETS,"helmet");
   section("SCHUSSWESTE",VESTS,"vest");
   const h=document.createElement("div");
